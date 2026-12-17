@@ -1,0 +1,126 @@
+.awards-home {
+  position: relative;
+  min-height: calc(100vh - 80px);
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse at center,
+      rgba(75, 57, 15, 0.16) 0%,
+      rgba(0, 0, 0, 1) 65%
+    ),
+    #000;
+  color: #fff;
+}
+
+.awards-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.awards-subtitle {
+  color: #c5a34a;
+  font-size: 12px;
+  letter-spacing: 7px;
+  font-weight: 600;
+  margin-bottom: 25px;
+}
+
+.awards-title {
+  display: flex;
+  flex-direction: column;
+  font-family: Georgia, serif;
+  font-size: clamp(55px, 10vw, 125px);
+  line-height: 0.9;
+  letter-spacing: 5px;
+  font-weight: 700;
+  color: #f5e6b8;
+  text-shadow: 0 0 35px rgba(212, 175, 55, 0.15);
+}
+
+.awards-title span {
+  font-size: 0.65em;
+  letter-spacing: 20px;
+  margin-top: 18px;
+  color: #c5a34a;
+}
+
+.awards-divider {
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #d4af37,
+    transparent
+  );
+  margin: 40px 0 25px;
+}
+
+.awards-description {
+  color: #aaa;
+  font-size: 15px;
+  letter-spacing: 2px;
+  margin-bottom: 45px;
+}
+
+.awards-start-btn {
+  padding: 17px 55px;
+  background: transparent;
+  border: 1px solid #c5a34a;
+  color: #d4af37;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 5px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.awards-start-btn:hover {
+  background: #c5a34a;
+  color: #000;
+  box-shadow: 0 0 30px rgba(212, 175, 55, 0.35);
+}
+
+.awards-footer {
+  position: absolute;
+  bottom: 25px;
+  width: 100%;
+  text-align: center;
+  color: #555;
+  font-size: 9px;
+  letter-spacing: 4px;
+  padding: 0 15px;
+}
+
+@media (max-width: 600px) {
+  .awards-subtitle {
+    font-size: 9px;
+    letter-spacing: 4px;
+  }
+
+  .awards-title {
+    letter-spacing: 2px;
+  }
+
+  .awards-title span {
+    letter-spacing: 12px;
+  }
+
+  .awards-description {
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+
+  .awards-footer {
+    font-size: 8px;
+    letter-spacing: 2px;
+  }
+}

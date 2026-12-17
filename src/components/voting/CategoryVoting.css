@@ -1,0 +1,299 @@
+.voting-page {
+  min-height: calc(100vh - 80px);
+  background:
+    radial-gradient(ellipse at top, rgba(120, 91, 25, 0.12), transparent 60%),
+    #080808;
+  color: #fff;
+  padding: 55px 6% 120px;
+}
+
+/* ENCABEZADO */
+
+.voting-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.voting-overline {
+  color: #c5a34a;
+  font-size: 11px;
+  letter-spacing: 6px;
+  font-weight: 700;
+}
+
+.voting-header h1 {
+  font-family: Georgia, serif;
+  font-size: clamp(35px, 5vw, 65px);
+  color: #e8d39b;
+  margin: 15px 0;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+}
+
+.voting-instruction {
+  color: #999;
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+
+/* BUSCADOR */
+
+.voting-search {
+  display: flex;
+  align-items: center;
+  max-width: 450px;
+  margin: 0 auto 45px;
+  padding: 12px 18px;
+  border: 1px solid #55451f;
+  background: #111;
+  transition: border 0.3s;
+}
+
+.voting-search:focus-within {
+  border-color: #d4af37;
+}
+
+.voting-search span {
+  color: #d4af37;
+  font-size: 24px;
+  margin-right: 12px;
+}
+
+.voting-search input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: white;
+  font-size: 14px;
+}
+
+.voting-search input::placeholder {
+  color: #777;
+}
+
+/* GRID DE PARTICIPANTES */
+
+.participants-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 22px;
+  max-width: 1250px;
+  margin: auto;
+}
+
+.participant-card {
+  position: relative;
+  padding: 0;
+  border: 1px solid #292929;
+  background: #111;
+  cursor: pointer;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  text-align: center;
+}
+
+.participant-card:hover {
+  transform: translateY(-7px);
+  border-color: #a88a39;
+  box-shadow: 0 8px 25px rgba(212, 175, 55, 0.15);
+}
+
+.participant-image {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: #1b1b1b;
+}
+
+.participant-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.5s ease;
+}
+
+.participant-card:hover img {
+  transform: scale(1.08);
+}
+
+/* CAPA AL PASAR EL CURSOR */
+
+.participant-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.participant-overlay span {
+  color: #e8d39b;
+  font-size: 12px;
+  letter-spacing: 3px;
+  font-weight: bold;
+}
+
+.participant-card:hover .participant-overlay {
+  opacity: 1;
+}
+
+/* NOMBRE */
+
+.participant-name {
+  padding: 17px 8px;
+  color: #ddd;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* PARTICIPANTE SELECCIONADO */
+
+.participant-card.selected {
+  border: 2px solid #d4af37;
+  box-shadow:
+    0 0 15px rgba(212, 175, 55, 0.25),
+    inset 0 0 15px rgba(212, 175, 55, 0.1);
+}
+
+.participant-card.selected .participant-name {
+  color: #e8d39b;
+}
+
+.selected-indicator {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #d4af37;
+  color: #000;
+  font-weight: bold;
+  z-index: 2;
+}
+
+/* SIN RESULTADOS */
+
+.no-participants {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: #888;
+  padding: 60px 0;
+}
+
+/* CONFIRMACIÓN */
+
+.voting-confirmation {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  min-height: 85px;
+  padding: 15px 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: rgba(10, 10, 10, 0.96);
+  border-top: 1px solid #55451f;
+  backdrop-filter: blur(10px);
+  z-index: 10;
+}
+
+.selected-information {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.selected-information span {
+  color: #a88a39;
+  font-size: 10px;
+  letter-spacing: 3px;
+}
+
+.selected-information strong {
+  color: #e8d39b;
+  font-size: 15px;
+}
+
+.vote-button {
+  padding: 15px 30px;
+  background: #c5a34a;
+  border: 1px solid #e8d39b;
+  color: #000;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.vote-button:hover:not(:disabled) {
+  background: #e8d39b;
+  box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+}
+
+.vote-button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+  .voting-page {
+    padding: 35px 5% 120px;
+  }
+
+  .participants-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .participant-name {
+    font-size: 11px;
+  }
+
+  .voting-confirmation {
+    padding: 12px 5%;
+  }
+
+  .selected-information strong {
+    font-size: 12px;
+  }
+
+  .vote-button {
+    padding: 13px 15px;
+    font-size: 9px;
+  }
+}
+
+.selection-counter {
+  color: #d4af37;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 3px;
+  margin-top: 20px;
+}
+
+.participant-card.selection-disabled:not(.selected) {
+  opacity: 0.45;
+}
+
+.participant-card.selection-disabled:not(.selected):hover {
+  transform: none;
+  border-color: #292929;
+  box-shadow: none;
+}

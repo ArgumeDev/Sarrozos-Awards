@@ -1,0 +1,83 @@
+
+.cronometro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: rgba(0, 0, 0, 0.96);
+  backdrop-filter: blur(15px);
+
+  color: white;
+}
+
+.cronometro-content {
+  text-align: center;
+  animation: cronometroAppear 0.4s ease;
+}
+
+.cronometro-label {
+  color: #c5a34a;
+  font-size: 13px;
+  letter-spacing: 8px;
+}
+
+.cronometro-content h1 {
+  font-size: clamp(65px, 12vw, 130px);
+  font-family: monospace;
+  font-weight: 300;
+  color: #e8d39b;
+  margin: 30px 0;
+  letter-spacing: 5px;
+}
+
+.cronometro-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+}
+
+.cronometro-buttons button {
+  padding: 14px 30px;
+  background: transparent;
+  color: #e8d39b;
+  border: 1px solid #c5a34a;
+  cursor: pointer;
+  letter-spacing: 2px;
+  transition: 0.3s;
+}
+
+.cronometro-buttons button:hover {
+  background: #c5a34a;
+  color: black;
+}
+
+.cronometro-close {
+  position: absolute;
+  top: 30px;
+  right: 35px;
+  background: transparent;
+  border: none;
+  color: white;
+  font-size: 30px;
+  cursor: pointer;
+}
+
+.cronometro-close:hover {
+  color: #c5a34a;
+}
+
+@keyframes cronometroAppear {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
