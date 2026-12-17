@@ -1,125 +1,29 @@
+
 import type { Participant } from '../components/voting/CategoryVoting';
 
 export const participants: Participant[] = [
-  {
-    id: 1,
-    name: 'Agustin',
-    photo: 'src/assets/participantes/agutin.jpeg'
-  },
-  {
-    id: 2,
-    name: 'Adolfo',
-    photo: 'src/assets/participantes/añoño.png'
-  },
-  {
-    id: 3,
-    name: 'TheBigShowman',
-    photo:'src/assets/participantes/azamar.png'
-  },
-  {
-    id: 4,
-    name: 'Bruno',
-    photo: 'src/assets/participantes/brunenger.png'
-  },
-  {
-    id: 5,
-    name: 'Cosni',
-    photo: 'src/assets/participantes/cosni.png'
-  },
-  {
-    id: 6,
-    name: 'Felipe',
-    photo: 'src/assets/participantes/felipene.png'
-  },
-  {
-    id: 7,
-    name: 'AgarSplit',
-    photo: 'src/assets/participantes/ewin.jpeg'
-  },
-  {
-    id: 8,
-    name: 'Inene',
-    photo: 'src/assets/participantes/inene.png'
-  },
-  {
-    id: 9,
-    name: 'Tuchiman',
-    photo: 'src/assets/participantes/juanmota.png'
-  },
-  {
-    id: 10,
-    name: 'Luis enrique',
-    photo: 'src/assets/participantes/luis enrique.png'
-  },
-  {
-    id: 11,
-    name: 'Pepe',
-    photo: 'src/assets/participantes/pepe.png'
-  },
-  {
-    id: 12,
-    name: 'Pepo',
-    photo: 'src/assets/participantes/pepo.png'
-  },
-  {
-    id: 13,
-    name: 'TidierCraft',
-    photo: 'src/assets/participantes/roroca.png'
-  },
-  {
-    id: 14,
-    name: 'JustHate',
-    photo: 'src/assets/participantes/soloodio.png'
-  },
-  {
-    id: 15,
-    name: 'Tlapa',
-    photo: 'src/assets/participantes/tlapa.png'
-  },
-
-  {
-    id: 16,
-    name: 'Jeremias',
-    photo: 'src/assets/participantes/yeyemi.png'
-  },
-  {
-    id: 17,
-    name: 'Ilse Patabionica',
-    photo: 'src/assets/participantes/ilse.jpeg'
-  },
-{
-    id: 18,
-    name: 'Lucy',
-    photo: 'src/assets/participantes/lucy.png'
-  },
-  {
-    id: 19,
-    name: 'Jafet',
-    photo: 'src/assets/participantes/jafet.png'
-  },
-  {
-    id: 20,
-    name: 'Nesquik',
-    photo: 'src/assets/participantes/danitza.png'
-  },
-  {
-    id: 21,
-    name: 'JV',
-    photo: 'src/assets/participantes/jv.jpg'
-  },
-  {
-    id: 22,
-    name: 'Azuan',
-    photo: 'src/assets/participantes/azuan.jpeg'
-  },
-  {
-    id: 23,
-    name: 'Meza',
-    photo: 'src/assets/participantes/meza.jpeg'
-  },
-  {
-    id: 24,
-    name: 'Cheche',
-    photo: 'src/assets/participantes/cehceh.png'
-  },
+  { id: 1, nombre: 'Agustin', foto: 'agutin.jpeg' },
+  { id: 2, nombre: 'Adolfo', foto: 'añoño.png' },
+  { id: 3, nombre: 'TheBigShowman', foto: 'azamar.png' },
+  { id: 4, nombre: 'Bruno', foto: 'brunenger.png' },
+  { id: 5, nombre: 'Cosni', foto: 'cosni.png' },
+  { id: 6, nombre: 'Felipe', foto: 'felipene.png' },
+  { id: 7, nombre: 'AgarSplit', foto: 'ewin.jpeg' },
+  { id: 8, nombre: 'Inene', foto: 'inene.png' },
+  { id: 9, nombre: 'Tuchiman', foto: 'juanmota.png' },
+  { id: 10, nombre: 'Luis enrique', foto: 'luis enrique.png' },
+  { id: 11, nombre: 'Pepe', foto: 'pepe.png' },
+  { id: 12, nombre: 'Pepo', foto: 'pepo.png' },
+  { id: 13, nombre: 'TidierCraft', foto: 'roroca.png' },
+  { id: 14, nombre: 'JustHate', foto: 'soloodio.png' },
+  { id: 15, nombre: 'Tlapa', foto: 'tlapa.png' },
+  { id: 16, nombre: 'Jeremias', foto: 'yeyemi.png' },
+  { id: 17, nombre: 'Ilse Patabionica', foto: 'ilse.jpeg' },
+  { id: 18, nombre: 'Lucy', foto: 'lucy.png' },
+  { id: 19, nombre: 'Jafet', foto: 'jafet.png' },
+  { id: 20, nombre: 'Nesquik', foto: 'danitza.png' },
+  { id: 21, nombre: 'JV', foto: 'jv.jpg' },
+  { id: 22, nombre: 'Azuan', foto: 'azuan.jpeg' },
+  { id: 23, nombre: 'Meza', foto: 'meza.jpeg' },
+  { id: 24, nombre: 'Cheche', foto: 'cehceh.png' }
 ];

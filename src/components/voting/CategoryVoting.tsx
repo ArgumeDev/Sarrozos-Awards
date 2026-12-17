@@ -1,42 +1,98 @@
 
-import { useState } from 'react';
 import type { FC } from 'react';
+import { useState, useEffect } from 'react';
 import './CategoryVoting.css';
-import CronometroOverlay from '../CronometroOverlay';
+import { supabase } from '../../lib/supabase';
 
 export interface Participant {
   id: number;
-  name: string;
-  photo: string;
+  nombre: string;
+  foto: string;
 }
 
 interface CategoryVotingProps {
   categoryName: string;
-  participants: Participant[];
   maxSelections?: number;
   allowedParticipants?: number[] | null;
   onVote?: (participants: Participant[]) => void;
 }
 
-
 const CategoryVoting: FC<CategoryVotingProps> = ({
   categoryName,
-  participants,
   maxSelections = 1,
   allowedParticipants = null,
   onVote
 }) => {
+  const [participants, setParticipants] = useState<Participant[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<Participant[]>([]);
 
- const availableParticipants = participants.filter((participant) =>
+  // =====================================
+  // OBTENER PARTICIPANTES DESDE SUPABASE
+  // =====================================
+
+  useEffect(() => {
+  const loadParticipants = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+
+      const { data, error } = await supabase
+        .schema('sarrozos')
+        .from('participantes')
+        .select('id, nombre, foto')
+        .eq('activo', true)
+        .order('id');
+
+      if (error) {
+        throw error;
+      }
+
+      setParticipants(data ?? []);
+    } catch (err) {
+      console.error('Error cargando participantes:', err);
+      setError('No se pudieron cargar los participantes desde Supabase.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  loadParticipants();
+}, []);
+
+  // =====================================
+  // OBTENER FOTO DESDE STORAGE
+  // =====================================
+
+  const getParticipantPhoto = (filename: string) => {
+    const { data } = supabase.storage
+      .from('participantes')
+      .getPublicUrl(filename);
+
+    return data.publicUrl;
+  };
+
+  // =====================================
+  // FILTRAR PARTICIPANTES
+  // =====================================
+
+const availableParticipants = (participants ?? []).filter((participant) =>
   allowedParticipants === null ||
   allowedParticipants.includes(participant.id)
-  );
+);
 
-  const filteredParticipants = availableParticipants.filter((participant) =>
-    participant.name.toLowerCase().includes(search.toLowerCase())
-  );
+const filteredParticipants = availableParticipants.filter((participant) =>
+  (participant.nombre ?? '')
+    .toLowerCase()
+    .includes(search.toLowerCase())
+);
+  // =====================================
+  // SELECCIONAR PARTICIPANTES
+  // =====================================
+
   const toggleParticipant = (participant: Participant) => {
     const alreadySelected = selected.some(
       (item) => item.id === participant.id
@@ -52,6 +108,10 @@ const CategoryVoting: FC<CategoryVotingProps> = ({
     }
   };
 
+  // =====================================
+  // CONFIRMAR VOTO
+  // =====================================
+
   const handleVote = () => {
     if (selected.length === 0) return;
 
@@ -60,8 +120,31 @@ const CategoryVoting: FC<CategoryVotingProps> = ({
     }
   };
 
+  // =====================================
+  // ESTADOS DE CARGA Y ERROR
+  // =====================================
+
+  if (loading) {
+    return (
+      <section className="voting-page">
+        <h2>CARGANDO PARTICIPANTES...</h2>
+      </section>
+    );
+  }
+
+  if (error) {
+    return (
+      <section className="voting-page">
+        <h2>{error}</h2>
+      </section>
+    );
+  }
+
+  // =====================================
+  // INTERFAZ
+  // =====================================
+
   return (
-        <>
     <section className="voting-page">
 
       <div className="voting-header">
@@ -107,9 +190,10 @@ const CategoryVoting: FC<CategoryVotingProps> = ({
               onClick={() => toggleParticipant(participant)}
             >
               <div className="participant-image">
+
                 <img
-                  src={participant.photo}
-                  alt={participant.name}
+                  src={getParticipantPhoto(participant.foto)}
+                  alt={participant.nombre}
                 />
 
                 <div className="participant-overlay">
@@ -121,10 +205,11 @@ const CategoryVoting: FC<CategoryVotingProps> = ({
                 {isSelected && (
                   <div className="selected-indicator">✓</div>
                 )}
+
               </div>
 
               <div className="participant-name">
-                {participant.name}
+                {participant.nombre}
               </div>
             </button>
           );
@@ -147,7 +232,7 @@ const CategoryVoting: FC<CategoryVotingProps> = ({
 
           <strong>
             {selected.length > 0
-              ? selected.map((item) => item.name).join(', ')
+              ? selected.map((item) => item.nombre).join(', ')
               : 'Ningún participante seleccionado'}
           </strong>
         </div>
@@ -160,14 +245,9 @@ const CategoryVoting: FC<CategoryVotingProps> = ({
           CONFIRMAR VOTO
         </button>
 
-      
       </div>
 
     </section>
-
-    
-
-    </>
   );
 };
 
