@@ -162,3 +162,46 @@
   background: #f1f5f9;
   border-color: #cbd5e1;
 }
+
+
+.vote-summary-list {
+  width: min(100% - 32px, 950px);
+  margin: 35px auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 18px;
+}
+
+.vote-summary-card {
+  padding: 22px;
+  background: #111;
+  border: 1px solid #333;
+  border-radius: 12px;
+}
+
+.vote-summary-card h2 {
+  color: #d4af37;
+  font-size: 1rem;
+  margin: 0 0 18px;
+}
+
+.vote-summary-participants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.vote-summary-participant {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #eee;
+  font-size: 0.85rem;
+}
+
+.vote-summary-participant img {
+  width: 42px;
+  height: 42px;
+  object-fit: cover;
+  border-radius: 7px;
+}

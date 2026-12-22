@@ -22,7 +22,7 @@ export const participants: Participant[] = [
   { id: 18, nombre: 'Lucy', foto: 'lucy.png' },
   { id: 19, nombre: 'Jafet', foto: 'jafet.png' },
   { id: 20, nombre: 'Nesquik', foto: 'danitza.png' },
-  { id: 21, nombre: 'JV', foto: 'jv.jpg' },
+  { id: 21, nombre: 'JV', foto: 'jv.jpg' }, 
   { id: 22, nombre: 'Azuan', foto: 'azuan.jpeg' },
   { id: 23, nombre: 'Meza', foto: 'meza.jpeg' },
   { id: 24, nombre: 'Cheche', foto: 'cehceh.png' }

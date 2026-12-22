@@ -3,6 +3,7 @@ import type { FC } from 'react';
 import { useState, useEffect } from 'react';
 import './CategoryVoting.css';
 import { supabase } from '../../lib/supabase';
+import { getParticipantPhoto } from '../../lib/participantPhotos';
 
 export interface Participant {
   id: number;
@@ -11,6 +12,7 @@ export interface Participant {
 }
 
 interface CategoryVotingProps {
+  categoryId: number;
   categoryName: string;
   maxSelections?: number;
   allowedParticipants?: number[] | null;
@@ -18,6 +20,7 @@ interface CategoryVotingProps {
 }
 
 const CategoryVoting: FC<CategoryVotingProps> = ({
+  categoryId,
   categoryName,
   maxSelections = 1,
   allowedParticipants = null,
@@ -25,70 +28,81 @@ const CategoryVoting: FC<CategoryVotingProps> = ({
 }) => {
   const [participants, setParticipants] = useState<Participant[]>([]);
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<Participant[]>([]);
+  const [editionId, setEditionId] = useState<number | null>(null);
 
   // =====================================
-  // OBTENER PARTICIPANTES DESDE SUPABASE
+  // CARGAR EDICIÓN ACTIVA Y PARTICIPANTES
   // =====================================
 
   useEffect(() => {
-  const loadParticipants = async () => {
-    try {
-      setLoading(true);
-      setError(null);
+    const loadData = async () => {
+      try {
+        setLoading(true);
+        setError(null);
 
-      const { data, error } = await supabase
-        .schema('sarrozos')
-        .from('participantes')
-        .select('id, nombre, foto')
-        .eq('activo', true)
-        .order('id');
+        const { data: edition, error: editionError } = await supabase
+          .schema('sarrozos')
+          .from('ediciones')
+          .select('id')
+          .eq('estado', 'activa')
+          .maybeSingle();
 
-      if (error) {
-        throw error;
+        if (editionError) throw editionError;
+
+        console.log('EDICIÓN RECIBIDA:', edition);
+
+        if (!edition) {
+          throw new Error('No hay ninguna edición activa.');
+        }
+
+        setEditionId(edition.id);
+
+        const { data, error: participantsError } = await supabase
+          .schema('sarrozos')
+          .from('participantes')
+          .select('id, nombre, foto')
+          .eq('activo', true)
+          .order('id');
+
+        if (participantsError) throw participantsError;
+
+        setParticipants(data ?? []);
+      } catch (err) {
+        console.error('Error cargando votación:', err);
+
+        setError(
+          err instanceof Error
+            ? err.message
+            : 'No se pudieron cargar los datos de la votación.'
+        );
+      } finally {
+        setLoading(false);
       }
+    };
 
-      setParticipants(data ?? []);
-    } catch (err) {
-      console.error('Error cargando participantes:', err);
-      setError('No se pudieron cargar los participantes desde Supabase.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  loadParticipants();
-}, []);
-
-  // =====================================
-  // OBTENER FOTO DESDE STORAGE
-  // =====================================
-
-  const getParticipantPhoto = (filename: string) => {
-    const { data } = supabase.storage
-      .from('participantes')
-      .getPublicUrl(filename);
-
-    return data.publicUrl;
-  };
+    loadData();
+  }, []);
 
   // =====================================
   // FILTRAR PARTICIPANTES
   // =====================================
 
-const availableParticipants = (participants ?? []).filter((participant) =>
-  allowedParticipants === null ||
-  allowedParticipants.includes(participant.id)
-);
+  const availableParticipants = participants.filter((participant) =>
+    allowedParticipants === null ||
+    allowedParticipants.includes(participant.id)
+  );
 
-const filteredParticipants = availableParticipants.filter((participant) =>
-  (participant.nombre ?? '')
-    .toLowerCase()
-    .includes(search.toLowerCase())
-);
+  const filteredParticipants = availableParticipants.filter((participant) =>
+    (participant.nombre ?? '')
+      .toLowerCase()
+      .includes(search.toLowerCase())
+  );
+
   // =====================================
   // SELECCIONAR PARTICIPANTES
   // =====================================
@@ -109,14 +123,59 @@ const filteredParticipants = availableParticipants.filter((participant) =>
   };
 
   // =====================================
-  // CONFIRMAR VOTO
+  // GUARDAR VOTO EN SUPABASE
   // =====================================
 
-  const handleVote = () => {
-    if (selected.length === 0) return;
+ const handleVote = async () => {
+  console.log('INTENTO DE VOTACIÓN:', {
+    categoryId,
+    editionId,
+    selected: selected.map(p => p.id),
+    saving
+  });
 
-    if (onVote) {
-      onVote(selected);
+  if (selected.length === 0 || !editionId || saving) {
+    console.warn('VOTACIÓN CANCELADA:', {
+      selected: selected.length,
+      editionId,
+      saving
+    });
+    return;
+  }
+
+    try {
+      setSaving(true);
+      setError(null);
+      console.log('ENVIANDO RPC A SUPABASE...');
+      const { data, error: voteError } = await supabase
+        .schema('sarrozos')
+        .rpc('registrar_votos_categoria', {
+          p_edicion_id: editionId,
+          p_categoria_id: categoryId,
+          p_participantes: selected.map((participant) => participant.id)
+        });
+
+      if (voteError) throw voteError;
+
+      if (!data?.success) {
+        throw new Error('Supabase no confirmó el registro del voto.');
+      }
+
+      console.log('VOTO GUARDADO:', data);
+
+      // Avanzar solamente después de guardar correctamente
+      onVote?.(selected);
+
+    } catch (err) {
+      console.error('Error guardando voto:', err);
+
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'No se pudo guardar tu voto.'
+      );
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -132,7 +191,7 @@ const filteredParticipants = availableParticipants.filter((participant) =>
     );
   }
 
-  if (error) {
+  if (error && !editionId) {
     return (
       <section className="voting-page">
         <h2>{error}</h2>
@@ -169,6 +228,7 @@ const filteredParticipants = availableParticipants.filter((participant) =>
           placeholder="Buscar participante..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
+          disabled={saving}
         />
       </div>
 
@@ -184,9 +244,11 @@ const filteredParticipants = availableParticipants.filter((participant) =>
           return (
             <button
               key={participant.id}
+              type="button"
               className={`participant-card ${
                 isSelected ? 'selected' : ''
               } ${!isSelected && limitReached ? 'selection-disabled' : ''}`}
+              disabled={saving}
               onClick={() => toggleParticipant(participant)}
             >
               <div className="participant-image">
@@ -237,12 +299,16 @@ const filteredParticipants = availableParticipants.filter((participant) =>
           </strong>
         </div>
 
+        {error && (
+          <p className="account-error">{error}</p>
+        )}
+
         <button
           className="vote-button"
-          disabled={selected.length === 0}
+          disabled={selected.length === 0 || saving}
           onClick={handleVote}
         >
-          CONFIRMAR VOTO
+          {saving ? 'GUARDANDO VOTO...' : 'CONFIRMAR VOTO'}
         </button>
 
       </div>
