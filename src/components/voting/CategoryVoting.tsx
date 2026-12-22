@@ -9,6 +9,14 @@ export interface Participant {
   id: number;
   nombre: string;
   foto: string;
+  clipUrl?: string;
+}
+
+interface ClipRow {
+  participante_id: number;
+  nombre: string;
+  foto: string;
+  clip_url: string;
 }
 
 interface CategoryVotingProps {
@@ -35,9 +43,7 @@ const CategoryVoting: FC<CategoryVotingProps> = ({
   const [selected, setSelected] = useState<Participant[]>([]);
   const [editionId, setEditionId] = useState<number | null>(null);
 
-  // =====================================
-  // CARGAR EDICIÓN ACTIVA Y PARTICIPANTES
-  // =====================================
+  // CARGAR EDICIÓN Y PARTICIPANTES O CLIPS
 
   useEffect(() => {
     const loadData = async () => {
@@ -54,31 +60,54 @@ const CategoryVoting: FC<CategoryVotingProps> = ({
 
         if (editionError) throw editionError;
 
-        console.log('EDICIÓN RECIBIDA:', edition);
-
         if (!edition) {
           throw new Error('No hay ninguna edición activa.');
         }
 
         setEditionId(edition.id);
 
-        const { data, error: participantsError } = await supabase
-          .schema('sarrozos')
-          .from('participantes')
-          .select('id, nombre, foto')
-          .eq('activo', true)
-          .order('id');
+        // CATEGORÍA CLIP DEL AÑO
+        if (categoryId === 17) {
+          const { data, error: clipsError } = await supabase
+            .schema('sarrozos')
+            .rpc('obtener_clips_edicion', {
+              p_edicion_id: edition.id
+            });
 
-        if (participantsError) throw participantsError;
+          if (clipsError) throw clipsError;
 
-        setParticipants(data ?? []);
+          const clips = (data ?? []) as ClipRow[];
+
+          setParticipants(
+            clips.map((clip) => ({
+              id: clip.participante_id,
+              nombre: clip.nombre,
+              foto: clip.foto,
+              clipUrl: clip.clip_url
+            }))
+          );
+
+        } else {
+          // CATEGORÍAS NORMALES
+          const { data, error: participantsError } = await supabase
+            .schema('sarrozos')
+            .from('participantes')
+            .select('id, nombre, foto')
+            .eq('activo', true)
+            .order('id');
+
+          if (participantsError) throw participantsError;
+
+          setParticipants(data ?? []);
+        }
+
       } catch (err) {
         console.error('Error cargando votación:', err);
 
         setError(
           err instanceof Error
             ? err.message
-            : 'No se pudieron cargar los datos de la votación.'
+            : 'No se pudieron cargar los datos.'
         );
       } finally {
         setLoading(false);
@@ -86,11 +115,9 @@ const CategoryVoting: FC<CategoryVotingProps> = ({
     };
 
     loadData();
-  }, []);
+  }, [categoryId]);
 
-  // =====================================
   // FILTRAR PARTICIPANTES
-  // =====================================
 
   const availableParticipants = participants.filter((participant) =>
     allowedParticipants === null ||
@@ -103,9 +130,7 @@ const CategoryVoting: FC<CategoryVotingProps> = ({
       .includes(search.toLowerCase())
   );
 
-  // =====================================
   // SELECCIONAR PARTICIPANTES
-  // =====================================
 
   const toggleParticipant = (participant: Participant) => {
     const alreadySelected = selected.some(
@@ -122,31 +147,15 @@ const CategoryVoting: FC<CategoryVotingProps> = ({
     }
   };
 
-  // =====================================
-  // GUARDAR VOTO EN SUPABASE
-  // =====================================
+  // GUARDAR VOTO
 
- const handleVote = async () => {
-  console.log('INTENTO DE VOTACIÓN:', {
-    categoryId,
-    editionId,
-    selected: selected.map(p => p.id),
-    saving
-  });
-
-  if (selected.length === 0 || !editionId || saving) {
-    console.warn('VOTACIÓN CANCELADA:', {
-      selected: selected.length,
-      editionId,
-      saving
-    });
-    return;
-  }
+  const handleVote = async () => {
+    if (selected.length === 0 || !editionId || saving) return;
 
     try {
       setSaving(true);
       setError(null);
-      console.log('ENVIANDO RPC A SUPABASE...');
+
       const { data, error: voteError } = await supabase
         .schema('sarrozos')
         .rpc('registrar_votos_categoria', {
@@ -161,9 +170,6 @@ const CategoryVoting: FC<CategoryVotingProps> = ({
         throw new Error('Supabase no confirmó el registro del voto.');
       }
 
-      console.log('VOTO GUARDADO:', data);
-
-      // Avanzar solamente después de guardar correctamente
       onVote?.(selected);
 
     } catch (err) {
@@ -179,9 +185,7 @@ const CategoryVoting: FC<CategoryVotingProps> = ({
     }
   };
 
-  // =====================================
-  // ESTADOS DE CARGA Y ERROR
-  // =====================================
+  // CARGA
 
   if (loading) {
     return (
@@ -199,9 +203,7 @@ const CategoryVoting: FC<CategoryVotingProps> = ({
     );
   }
 
-  // =====================================
   // INTERFAZ
-  // =====================================
 
   return (
     <section className="voting-page">
@@ -212,7 +214,9 @@ const CategoryVoting: FC<CategoryVotingProps> = ({
         <h1>{categoryName}</h1>
 
         <p className="voting-instruction">
-          Selecciona a tus participantes favoritos.
+          {categoryId === 17
+            ? 'Reproduce los clips y selecciona tu favorito.'
+            : 'Selecciona a tus participantes favoritos.'}
         </p>
 
         <p className="selection-counter">
@@ -242,44 +246,54 @@ const CategoryVoting: FC<CategoryVotingProps> = ({
           const limitReached = selected.length >= maxSelections;
 
           return (
-            <button
+            <article
               key={participant.id}
-              type="button"
               className={`participant-card ${
                 isSelected ? 'selected' : ''
               } ${!isSelected && limitReached ? 'selection-disabled' : ''}`}
-              disabled={saving}
-              onClick={() => toggleParticipant(participant)}
             >
-              <div className="participant-image">
 
-                <img
-                  src={getParticipantPhoto(participant.foto)}
-                  alt={participant.nombre}
+              {categoryId === 17 && participant.clipUrl ? (
+                <video
+                  className="clip-voting-player"
+                  src={participant.clipUrl}
+                  controls
+                  playsInline
+                  preload="metadata"
                 />
-
-                <div className="participant-overlay">
-                  <span>
-                    {isSelected ? 'QUITAR SELECCIÓN' : 'SELECCIONAR'}
-                  </span>
+              ) : (
+                <div className="participant-image">
+                  <img
+                    src={getParticipantPhoto(participant.foto)}
+                    alt={participant.nombre}
+                  />
                 </div>
-
-                {isSelected && (
-                  <div className="selected-indicator">✓</div>
-                )}
-
-              </div>
+              )}
 
               <div className="participant-name">
                 {participant.nombre}
               </div>
-            </button>
+
+              <button
+                type="button"
+                className={`clip-select-button ${
+                  isSelected ? 'selected' : ''
+                }`}
+                disabled={saving || (!isSelected && limitReached)}
+                onClick={() => toggleParticipant(participant)}
+              >
+                {isSelected ? '✓ SELECCIONADO' : 'SELECCIONAR'}
+              </button>
+
+            </article>
           );
         })}
 
         {filteredParticipants.length === 0 && (
           <div className="no-participants">
-            No se encontraron participantes.
+            {categoryId === 17
+              ? 'Todavía no hay clips registrados para esta edición.'
+              : 'No se encontraron participantes.'}
           </div>
         )}
 

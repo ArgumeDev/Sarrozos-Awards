@@ -6,43 +6,45 @@ interface NavbarProps {
   activeTab: string;
   setActiveTab: (tab: string) => void;
   readOnly?: boolean;
+  isAuthenticated?: boolean;
+  onLogout: () => void;
 }
 
 const Navbar: React.FC<NavbarProps> = ({
   activeTab,
   setActiveTab,
   readOnly = false,
+  isAuthenticated = false,
+  onLogout,
 }) => {
   return (
     <header className="navbar dark-mode">
       <div
         className="navbar-brand"
-        onClick={() => setActiveTab(readOnly ? 'resumen' : 'inicio')}
+        onClick={() => setActiveTab('inicio')}
         style={{ cursor: 'pointer' }}
       >
         <h1>SARROZOS AWARDS</h1>
       </div>
 
       <nav className="navbar-links">
-        {!readOnly && (
-          <>
-            <button
-              className={activeTab === 'inicio' ? 'nav-btn active' : 'nav-btn'}
-              onClick={() => setActiveTab('inicio')}
-            >
-              Inicio
-            </button>
+        <button
+          className={activeTab === 'inicio' ? 'nav-btn active' : 'nav-btn'}
+          onClick={() => setActiveTab('inicio')}
+        >
+          Inicio
+        </button>
 
-            <button
-              className={activeTab === 'primera-votacion' ? 'nav-btn active' : 'nav-btn'}
-              onClick={() => setActiveTab('primera-votacion')}
-            >
-              Primera votación
-            </button>
-          </>
+        {isAuthenticated && !readOnly && (
+          <button
+            className={activeTab === 'primera-votacion' ? 'nav-btn active' : 'nav-btn'}
+            onClick={() => setActiveTab('primera-votacion')}
+          >
+            Primera votación
+          </button>
         )}
 
-        {readOnly && (
+        {isAuthenticated && readOnly && (
           <button
             className={activeTab === 'resumen' ? 'nav-btn active' : 'nav-btn'}
             onClick={() => setActiveTab('resumen')}
@@ -55,7 +57,7 @@ const Navbar: React.FC<NavbarProps> = ({
           className={activeTab === 'votacion-final' ? 'nav-btn active' : 'nav-btn'}
           onClick={() => setActiveTab('votacion-final')}
         >
-          Cronómetro
+          Votación Definitiva
         </button>
 
         <button
@@ -64,6 +66,15 @@ const Navbar: React.FC<NavbarProps> = ({
         >
           Ganadores
         </button>
+
+        {isAuthenticated && (
+          <button
+            className="nav-btn logout-btn"
+            onClick={onLogout}
+          >
+            Cerrar sesión
+          </button>
+        )}
       </nav>
     </header>
   );

@@ -21,11 +21,10 @@ export default function CronometroOverlay({ onClose }: Props) {
   }, [running, minutes]);
 
   useEffect(() => {
-    if (minutes === 0) {
-      setRunning(false);
-      onClose();
-    }
-  }, [minutes, onClose]);
+  if (minutes === 0) {
+    setRunning(false);
+  }
+}, [minutes]);
 
   const formatTime = (time: number) => {
     const hours = Math.floor(time / 3600);

@@ -297,3 +297,40 @@
   border-color: #292929;
   box-shadow: none;
 }
+
+
+.clip-voting-player {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: #000;
+  border-radius: 8px;
+}
+
+.clip-select-button {
+  width: 100%;
+  padding: 12px;
+  margin-top: 10px;
+  border: 1px solid #b89545;
+  background: transparent;
+  color: #d6b76c;
+  cursor: pointer;
+  font-weight: bold;
+  transition: 0.2s ease;
+}
+
+.clip-select-button:hover:not(:disabled) {
+  background: #b89545;
+  color: #000;
+}
+
+.clip-select-button.selected {
+  background: #b89545;
+  color: #000;
+}
+
+.clip-select-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
