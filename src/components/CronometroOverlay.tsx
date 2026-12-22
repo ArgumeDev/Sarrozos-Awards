@@ -7,24 +7,24 @@ interface Props {
 }
 
 export default function CronometroOverlay({ onClose }: Props) {
-  const [minutes, setSeconds] = useState(129600  );
+  const [seconds, setSeconds] = useState(129600);
   const [running, setRunning] = useState(true);
 
   useEffect(() => {
-    if (!running || minutes <= 0) return;
+    if (!running || seconds <= 0) return;
 
     const interval = setInterval(() => {
       setSeconds(prev => Math.max(0, prev - 1));
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [running, minutes]);
+  }, [running, seconds]);
 
   useEffect(() => {
-  if (minutes === 0) {
-    setRunning(false);
-  }
-}, [minutes]);
+    if (seconds === 0) {
+      setRunning(false);
+    }
+  }, [seconds]);
 
   const formatTime = (time: number) => {
     const hours = Math.floor(time / 3600);
@@ -45,17 +45,19 @@ export default function CronometroOverlay({ onClose }: Props) {
 
         <h2>LAS VOTACIONES COMIENZAN EN</h2>
 
-        <h1>{formatTime(minutes)}</h1>
+        <h1>{formatTime(seconds)}</h1>
 
         <div className="cronometro-buttons">
           <button
             onClick={() => setRunning(!running)}
-            disabled={minutes === 0}
+            disabled={seconds === 0}
           >
             {running ? 'PAUSAR' : 'INICIAR'}
           </button>
 
-          
+          <button onClick={onClose}>
+            VOLVER
+          </button>
         </div>
       </div>
     </div>
