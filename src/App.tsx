@@ -10,7 +10,10 @@ import CronometroOverlay from './components/CronometroOverlay';
 import { supabase } from './lib/supabase';
 import AccountSelection from './components/auth/AccountSelection';
 import type { Session } from '@supabase/supabase-js';
-import { preloadParticipantPhotos, getParticipantPhoto } from './lib/participantPhotos';
+import {
+  preloadParticipantPhotos,
+  getParticipantPhoto
+} from './lib/participantPhotos';
 import ClipSubmission from './components/clips/ClipSubmission';
 import './App.css';
 
@@ -63,78 +66,10 @@ type EditionStage =
 interface PreparationCountdownProps {
   endsAt: string | null;
 }
-interface VotingStatusProps {
-  editionStage: EditionStage;
-  preparationEndsAt: string | null;
-}
 
-const VotingStatus = ({
-  editionStage,
-  preparationEndsAt,
-}: VotingStatusProps) => {
-  const stages = {
-    pendiente: {
-      title: 'EDICIÓN PENDIENTE',
-      description: 'Esperando que comience la preparación.',
-      next: 'Subida de propuestas de Clip del Año',
-      status: 'PENDIENTE',
-    },
-    preparacion: {
-      title: 'SUBIDA DE PROPUESTAS',
-      description: 'Los participantes pueden enviar sus clips.',
-      next: 'Primera votación',
-      status: 'EN CURSO',
-    },
-    primera_votacion: {
-      title: 'PRIMERA VOTACIÓN',
-      description: 'La votación de las categorías está abierta.',
-      next: 'Votación definitiva',
-      status: 'EN CURSO',
-    },
-    votacion_final: {
-      title: 'VOTACIÓN DEFINITIVA',
-      description: 'La edición está en su etapa definitiva.',
-      next: 'Resultados y ganadores',
-      status: 'EN CURSO',
-    },
-    finalizada: {
-      title: 'EDICIÓN FINALIZADA',
-      description: 'La edición ha concluido.',
-      next: 'Consulta los ganadores.',
-      status: 'FINALIZADA',
-    },
-  };
-
-  const stage = stages[editionStage];
-
-  return (
-    <section className="voting-status-panel">
-      <span className="voting-status-eyebrow">
-        SARROZOS AWARDS 2026
-      </span>
-
-      <div className="voting-status-heading">
-        <h2>{stage.title}</h2>
-        <span className={`voting-status-badge ${editionStage}`}>
-          {stage.status}
-        </span>
-      </div>
-
-      <p>{stage.description}</p>
-
-      {editionStage === 'preparacion' && (
-        <PreparationCountdown endsAt={preparationEndsAt} />
-      )}
-
-      <div className="voting-status-next">
-        <span>PRÓXIMA ETAPA</span>
-        <strong>{stage.next}</strong>
-      </div>
-    </section>
-  );
-};
-
-const PreparationCountdown = ({ endsAt }: PreparationCountdownProps) => {
+const PreparationCountdown = ({
+  endsAt,
+}: PreparationCountdownProps) => {
   const [remaining, setRemaining] = useState(0);
 
   useEffect(() => {
@@ -149,6 +84,7 @@ const PreparationCountdown = ({ endsAt }: PreparationCountdownProps) => {
     };
 
     updateCountdown();
+
     const interval = window.setInterval(updateCountdown, 1000);
 
     return () => window.clearInterval(interval);
@@ -168,20 +104,29 @@ const PreparationCountdown = ({ endsAt }: PreparationCountdownProps) => {
 
       {endsAt && remaining > 0 ? (
         <div className="preparation-countdown-time">
-          <span>{String(days).padStart(2, '0')}<small>D</small></span>
-          <span>{String(hours).padStart(2, '0')}<small>H</small></span>
-          <span>{String(minutes).padStart(2, '0')}<small>M</small></span>
-          <span>{String(seconds).padStart(2, '0')}<small>S</small></span>
+          <span>
+            {String(days).padStart(2, '0')}<small>D</small>
+          </span>
+          <span>
+            {String(hours).padStart(2, '0')}<small>H</small>
+          </span>
+          <span>
+            {String(minutes).padStart(2, '0')}<small>M</small>
+          </span>
+          <span>
+            {String(seconds).padStart(2, '0')}<small>S</small>
+          </span>
         </div>
       ) : (
         <p className="preparation-countdown-finished">
-          {endsAt ? 'TIEMPO DE PREPARACIÓN FINALIZADO' : 'ESPERANDO INICIO'}
+          {endsAt
+            ? 'TIEMPO DE PREPARACIÓN FINALIZADO'
+            : 'ESPERANDO INICIO'}
         </p>
       )}
     </div>
   );
 };
-
 
 interface MainContentProps {
   isAuthenticated: boolean;
@@ -205,71 +150,68 @@ const MainContent = ({
   preparationEndsAt,
 }: MainContentProps) => {
 
- const [activeTab, setActiveTab] = useState(
-  readOnly
-    ? 'resumen'
-    : startAfterLogin
-      ? (summary?.clip_url ? 'primera-votacion' : 'subir-clip')
-      : 'inicio'
-);
+  const [activeTab, setActiveTab] = useState(
+    readOnly
+      ? 'resumen'
+      : startAfterLogin
+        ? (summary?.clip_url ? 'primera-votacion' : 'subir-clip')
+        : 'inicio'
+  );
 
-const [clipStepCompleted, setClipStepCompleted] = useState(
-  !!summary?.clip_url
-);
+  const [clipStepCompleted, setClipStepCompleted] = useState(
+    !!summary?.clip_url
+  );
 
-const [currentCategory, setCurrentCategory] = useState(0);
-const [votes, setVotes] = useState<Record<number, Participant[]>>({});
-const [votingCompleted, setVotingCompleted] = useState(false);
+  const [currentCategory, setCurrentCategory] = useState(0);
+  const [votingCompleted, setVotingCompleted] = useState(false);
 
   useEffect(() => {
-  if (!isAuthenticated) {
-    setActiveTab('inicio');
-  } else if (readOnly) {
-    setActiveTab('resumen');
-  } else if (startAfterLogin) {
-    setActiveTab(summary?.clip_url ? 'primera-votacion' : 'subir-clip');
-    setClipStepCompleted(!!summary?.clip_url);
-  }
-}, [isAuthenticated, readOnly, startAfterLogin, summary?.clip_url]);
+    if (!isAuthenticated) {
+      setActiveTab('inicio');
+    } else if (readOnly) {
+      setActiveTab('resumen');
+    } else if (startAfterLogin) {
+      setActiveTab(summary?.clip_url ? 'primera-votacion' : 'subir-clip');
+      setClipStepCompleted(!!summary?.clip_url);
+    }
+  }, [
+    isAuthenticated,
+    readOnly,
+    startAfterLogin,
+    summary?.clip_url
+  ]);
 
-const handleTabChange = (tab: string) => {
-  if (tab === 'primera-votacion' && !isAuthenticated) {
-    onRequireLogin();
-    return;
-  }
-
-  if (tab === 'resumen' && !isAuthenticated) {
-    return;
-  }
-
-  if (
-    readOnly &&
-    !['inicio', 'resumen', 'votacion-final', 'ganadores'].includes(tab)
-  ) {
-    return;
-  }
-
-  if (tab === 'primera-votacion') {
-    if (
-      editionStage === 'preparacion' &&
-      !clipStepCompleted
-    ) {
-      setActiveTab('subir-clip');
+  const handleTabChange = (tab: string) => {
+    if (tab === 'primera-votacion' && !isAuthenticated) {
+      onRequireLogin();
       return;
     }
-  }
 
-  setActiveTab(tab);
-};
+    if (tab === 'resumen' && !isAuthenticated) {
+      return;
+    }
 
-  const handleVote = (selected: Participant[]) => {
-    const category = categories[currentCategory];
+    if (
+      readOnly &&
+      !['inicio', 'resumen', 'votacion-final', 'ganadores'].includes(tab)
+    ) {
+      return;
+    }
 
-    setVotes((previousVotes) => ({
-      ...previousVotes,
-      [category.id]: selected,
-    }));
+    if (tab === 'primera-votacion') {
+      if (
+        editionStage === 'preparacion' &&
+        !clipStepCompleted
+      ) {
+        setActiveTab('subir-clip');
+        return;
+      }
+    }
 
+    setActiveTab(tab);
+  };
+
+  const handleVote = (_selected: Participant[]) => {
     if (currentCategory < categories.length - 1) {
       setCurrentCategory((previous) => previous + 1);
     } else {
@@ -277,24 +219,20 @@ const handleTabChange = (tab: string) => {
     }
   };
 
-const handleClipSubmitted = () => {
-  setClipStepCompleted(true);
-  setActiveTab('primera-votacion');
-};
-
-  const handleViewVotes = () => {
-  setActiveTab('resumen');
-};
+  const handleClipSubmitted = () => {
+    setClipStepCompleted(true);
+    setActiveTab('primera-votacion');
+  };
 
   return (
     <div className="app">
       <Navbar
-      activeTab={activeTab}
-      setActiveTab={handleTabChange}
-      readOnly={readOnly}
-      isAuthenticated={isAuthenticated}
-      onLogout={onLogout}
-    />
+        activeTab={activeTab}
+        setActiveTab={handleTabChange}
+        readOnly={readOnly}
+        isAuthenticated={isAuthenticated}
+        onLogout={onLogout}
+      />
 
       <main>
         {activeTab === 'inicio' && (
@@ -304,6 +242,7 @@ const handleClipSubmitted = () => {
             preparationEndsAt={preparationEndsAt}
           />
         )}
+
         {activeTab === 'resumen' && (readOnly || votingCompleted) && (
           <section className="voting-page">
             <div className="voting-header">
@@ -315,130 +254,139 @@ const handleClipSubmitted = () => {
             </div>
 
             <div className="vote-summary-container">
-            <div className="vote-summary-heading">
-              <span className="summary-eyebrow">SARROZOS AWARDS 2026</span>
-              <h1>MI VOTACIÓN</h1>
-              <p>Estas fueron mis elecciones para esta edición.</p>
-              <div className="summary-divider" />
-            </div>
-
-  {(() => {
-    const mainAward = summary?.votos?.find(
-      (category) => category.categoria_id === 16
-    );
-
-    const otherAwards = summary?.votos?.filter(
-      (category) => category.categoria_id !== 16
-    ) ?? [];
-
-    return (
-      <>
-        {mainAward && (
-          <section className="main-award-section">
-            <div className="main-award-label">
-              <span>✦</span> PREMIO PRINCIPAL <span>✦</span>
-            </div>
-
-            <article className="main-award-card">
-              <div className="main-award-content">
-                <span className="main-award-number">01 / EL MÁS IMPORTANTE</span>
-                <h2>SARROZO<br />DEL AÑO</h2>
-                <div className="main-award-line" />
-
-                <div className="main-award-participants">
-                  {mainAward.participantes.map((participant) => (
-                    <div
-                      className="main-award-participant"
-                      key={participant.id}
-                    >
-                      <img
-                        src={getParticipantPhoto(participant.foto)}
-                        alt={participant.nombre}
-                      />
-                      <span>{participant.nombre}</span>
-                    </div>
-                  ))}
-                </div>
+              <div className="vote-summary-heading">
+                <span className="summary-eyebrow">
+                  SARROZOS AWARDS 2026
+                </span>
+                <h1>MI VOTACIÓN</h1>
+                <p>Estas fueron mis elecciones para esta edición.</p>
+                <div className="summary-divider" />
               </div>
 
-              <div className="main-award-decoration">★</div>
-            </article>
-          </section>
-        )}
+              {(() => {
+                const mainAward = summary?.votos?.find(
+                  (category) => category.categoria_id === 16
+                );
 
-        <section className="other-awards-section">
-          <div className="other-awards-heading">
-            <h2>EL RESTO DE MIS VOTOS</h2>
-            <span>{otherAwards.length} CATEGORÍAS</span>
-          </div>
+                const otherAwards = summary?.votos?.filter(
+                  (category) => category.categoria_id !== 16
+                ) ?? [];
 
-          <div className="vote-summary-list">
-            {otherAwards.map((category, index) => (
-              <article
-                className="vote-summary-card"
-                key={category.categoria_id}
-              >
-                <span className="summary-card-number">
-                  {String(index + 1).padStart(2, '0')}
-                </span>
+                return (
+                  <>
+                    {mainAward && (
+                      <section className="main-award-section">
+                        <div className="main-award-label">
+                          <span>✦</span> PREMIO PRINCIPAL <span>✦</span>
+                        </div>
 
-                <h3>{category.categoria}</h3>
+                        <article className="main-award-card">
+                          <div className="main-award-content">
+                            <span className="main-award-number">
+                              01 / EL MÁS IMPORTANTE
+                            </span>
 
-                <div className="vote-summary-participants">
-                  {category.participantes.map((participant) => (
-                    <div
-                      className="vote-summary-participant"
-                      key={participant.id}
-                    >
-                      <img
-                        src={getParticipantPhoto(participant.foto)}
-                        alt={participant.nombre}
-                      />
-                      <span>{participant.nombre}</span>
-                    </div>
-                  ))}
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-        <section className="my-clip-section">
-          <div className="other-awards-heading">
-            <h2>MI CLIP DEL AÑO</h2>
-            <span>EDICIÓN 2026</span>
-          </div>
+                            <h2>SARROZO<br />DEL AÑO</h2>
 
-          {summary?.clip_url ? (
-            <div className="my-clip-container">
-              <video
-                className="my-clip-player"
-                controls
-                playsInline
-                preload="metadata"
-              >
-                <source
-                  src={summary.clip_url}
-                  type="video/mp4"
-                />
+                            <div className="main-award-line" />
 
-                Tu navegador no puede reproducir este video.
-              </video>
+                            <div className="main-award-participants">
+                              {mainAward.participantes.map((participant) => (
+                                <div
+                                  className="main-award-participant"
+                                  key={participant.id}
+                                >
+                                  <img
+                                    src={getParticipantPhoto(participant.foto)}
+                                    alt={participant.nombre}
+                                  />
+                                  <span>{participant.nombre}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div className="main-award-decoration">★</div>
+                        </article>
+                      </section>
+                    )}
+
+                    <section className="other-awards-section">
+                      <div className="other-awards-heading">
+                        <h2>EL RESTO DE MIS VOTOS</h2>
+                        <span>{otherAwards.length} CATEGORÍAS</span>
+                      </div>
+
+                      <div className="vote-summary-list">
+                        {otherAwards.map((category, index) => (
+                          <article
+                            className="vote-summary-card"
+                            key={category.categoria_id}
+                          >
+                            <span className="summary-card-number">
+                              {String(index + 1).padStart(2, '0')}
+                            </span>
+
+                            <h3>{category.categoria}</h3>
+
+                            <div className="vote-summary-participants">
+                              {category.participantes.map((participant) => (
+                                <div
+                                  className="vote-summary-participant"
+                                  key={participant.id}
+                                >
+                                  <img
+                                    src={getParticipantPhoto(participant.foto)}
+                                    alt={participant.nombre}
+                                  />
+                                  <span>{participant.nombre}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </article>
+                        ))}
+                      </div>
+                    </section>
+
+                    <section className="my-clip-section">
+                      <div className="other-awards-heading">
+                        <h2>MI CLIP DEL AÑO</h2>
+                        <span>EDICIÓN 2026</span>
+                      </div>
+
+                      {summary?.clip_url ? (
+                        <div className="my-clip-container">
+                          <video
+                            className="my-clip-player"
+                            controls
+                            playsInline
+                            preload="metadata"
+                          >
+                            <source
+                              src={summary.clip_url}
+                              type="video/mp4"
+                            />
+                            Tu navegador no puede reproducir este video.
+                          </video>
+                        </div>
+                      ) : (
+                        <div className="clip-empty">
+                          <span>✦</span>
+                          <h3>NO HAY CLIP REGISTRADO</h3>
+                          <p>
+                            No encontramos un video asociado a esta cuenta.
+                          </p>
+                        </div>
+                      )}
+                    </section>
+
+                    {!summary?.votos?.length && (
+                      <p>No se encontraron votos para mostrar.</p>
+                    )}
+                  </>
+                );
+              })()}
             </div>
-          ) : (
-            <div className="clip-empty">
-              <span>✦</span>
-              <h3>NO HAY CLIP REGISTRADO</h3>
-              <p>No encontramos un video asociado a esta cuenta.</p>
-            </div>
-          )}
-        </section>    
-        {!summary?.votos?.length && (
-          <p>No se encontraron votos para mostrar.</p>
-        )}
-      </>
-    );
-  })()}
-</div>
           </section>
         )}
 
@@ -452,6 +400,7 @@ const handleClipSubmitted = () => {
                 La etapa de preparación todavía no está habilitada
                 o ya ha finalizado.
               </p>
+
               <button
                 className="view-votes-button"
                 onClick={() => setActiveTab('inicio')}
@@ -461,73 +410,82 @@ const handleClipSubmitted = () => {
             </section>
           )
         )}
-        
+
         {activeTab === 'primera-votacion' && !readOnly && (
-        <>
-          {editionStage === 'preparacion' ? (
-            <section className="voting-page preparation-waiting">
-              <PreparationCountdown endsAt={preparationEndsAt} />
+          <>
+            {editionStage === 'preparacion' ? (
+              <section className="voting-page preparation-waiting">
+                <PreparationCountdown endsAt={preparationEndsAt} />
 
-              <h1>LA VOTACIÓN AÚN NO HA COMENZADO</h1>
+                <h1>LA VOTACIÓN AÚN NO HA COMENZADO</h1>
 
-              <p>
-                Actualmente tamos en la fase de subir clips.
-              </p>
-              <p>
-                Podrás votar cuando termine el contador pa
-              </p>
-            </section>
-          ) : editionStage !== 'primera_votacion' ? (
-            <section className="voting-page preparation-waiting">
-              <h1>VOTACIÓN NO DISPONIBLE</h1>
-              <p>
-                Estamos esperando a que el administrador habilite la primera votación.
-              </p>
-            </section>
-          ) : !votingCompleted && clipStepCompleted ? (
-            <CategoryVoting
-              key={categories[currentCategory].id}
-              categoryId={categories[currentCategory].id}
-              categoryName={categories[currentCategory].name}
-              maxSelections={categories[currentCategory].maxSelections}
-              allowedParticipants={categories[currentCategory].allowedParticipants}
-              onVote={handleVote}
-            />
-          ) : !votingCompleted ? (
-            <ClipSubmission onSuccess={handleClipSubmitted} />
-          ) : (
-            <section className="voting-page">
-              <div className="voting-header">
-                <p className="voting-overline">SARROZOS AWARDS</p>
-                <h1>¡VOTACIÓN COMPLETADA!</h1>
-                <p className="voting-instruction">
-                  Has terminado de votar en todas las categorías.
+                <p>
+                  Actualmente estamos en la fase de subir clips.
                 </p>
 
-                <button
-                  className="view-votes-button"
-                  onClick={() => window.location.reload()}
-                >
-                  VER MIS VOTOS
-                </button>
-              </div>
-            </section>
-          )}
-        </>
-      )}
+                <p>
+                  Podrás votar cuando termine el contador.
+                </p>
+              </section>
+            ) : editionStage !== 'primera_votacion' ? (
+              <section className="voting-page preparation-waiting">
+                <h1>VOTACIÓN NO DISPONIBLE</h1>
+
+                <p>
+                  Estamos esperando a que el administrador habilite
+                  la primera votación.
+                </p>
+              </section>
+            ) : !votingCompleted && clipStepCompleted ? (
+              <CategoryVoting
+                key={categories[currentCategory].id}
+                categoryId={categories[currentCategory].id}
+                categoryName={categories[currentCategory].name}
+                maxSelections={categories[currentCategory].maxSelections}
+                allowedParticipants={categories[currentCategory].allowedParticipants}
+                onVote={handleVote}
+              />
+            ) : !votingCompleted ? (
+              <ClipSubmission onSuccess={handleClipSubmitted} />
+            ) : (
+              <section className="voting-page">
+                <div className="voting-header">
+                  <p className="voting-overline">SARROZOS AWARDS</p>
+
+                  <h1>¡VOTACIÓN COMPLETADA!</h1>
+
+                  <p className="voting-instruction">
+                    Has terminado de votar en todas las categorías.
+                  </p>
+
+                  <button
+                    className="view-votes-button"
+                    onClick={() => window.location.reload()}
+                  >
+                    VER MIS VOTOS
+                  </button>
+                </div>
+              </section>
+            )}
+          </>
+        )}
 
         {activeTab === 'votacion-final' && (
           <section className="voting-page">
             <div className="voting-header">
               <p className="voting-overline">SARROZOS AWARDS</p>
+
               <h1>VOTACIÓN DEFINITIVA</h1>
+
               <p className="voting-instruction">
                 El tiempo corre. ¡Que gane el mejor!
               </p>
             </div>
 
             <CronometroOverlay
-              onClose={() => handleTabChange(readOnly ? 'resumen' : 'inicio')}
+              onClose={() => handleTabChange(
+                readOnly ? 'resumen' : 'inicio'
+              )}
             />
           </section>
         )}
@@ -545,8 +503,9 @@ function App() {
   const [checkingVotingStatus, setCheckingVotingStatus] = useState(false);
   const [showAccountSelection, setShowAccountSelection] = useState(false);
   const [summary, setSummary] = useState<AccountSummary | null>(null);
+
   const [editionStage, setEditionStage] =
-  useState<EditionStage>('pendiente');
+    useState<EditionStage>('pendiente');
 
   const [preparationEndsAt, setPreparationEndsAt] =
     useState<string | null>(null);
@@ -588,18 +547,19 @@ function App() {
   }, []);
 
   const handleLogout = async () => {
-  const { error } = await supabase.auth.signOut();
+    const { error } = await supabase.auth.signOut();
 
-  if (error) {
-    console.error('Error al cerrar sesión:', error);
-    return;
-  }
+    if (error) {
+      console.error('Error al cerrar sesión:', error);
+      return;
+    }
 
-  setSession(null);
-  setSummary(null);
-  setStartAfterLogin(false);
-  setShowAccountSelection(false);
-};
+    setSession(null);
+    setSummary(null);
+    setStartAfterLogin(false);
+    setShowAccountSelection(false);
+  };
+
   useEffect(() => {
     let mounted = true;
 
@@ -623,91 +583,90 @@ function App() {
     };
   }, []);
 
-  
-useEffect(() => {
-  let mounted = true;
+  useEffect(() => {
+    let mounted = true;
 
-  const loadVotingStatus = async () => {
-    if (!session) {
-      setSummary(null);
-      setCheckingVotingStatus(false);
-      return;
-    }
-
-    setCheckingVotingStatus(true);
-
-    try {
-      console.log('INICIANDO CONSULTA DE RESUMEN');
-
-      const { data, error } = await supabase
-        .schema('sarrozos')
-        .rpc('obtener_mi_resumen_votacion');
-
-      console.log('DATOS DEL RESUMEN:', data);
-      console.log('ERROR DEL RESUMEN:', error);
-
-      if (error) throw error;
-      if (!mounted) return;
-
-      if (!data) {
-        console.error('La función no devolvió un resumen.');
+    const loadVotingStatus = async () => {
+      if (!session) {
         setSummary(null);
+        setCheckingVotingStatus(false);
         return;
       }
 
-      const votingSummary = data as AccountSummary;
+      setCheckingVotingStatus(true);
 
-      const { data: clipUrl, error: clipError } = await supabase
-        .schema('sarrozos')
-        .rpc('obtener_mi_clip', {
-          p_edicion_id: votingSummary.edicion_id,
+      try {
+        console.log('INICIANDO CONSULTA DE RESUMEN');
+
+        const { data, error } = await supabase
+          .schema('sarrozos')
+          .rpc('obtener_mi_resumen_votacion');
+
+        console.log('DATOS DEL RESUMEN:', data);
+        console.log('ERROR DEL RESUMEN:', error);
+
+        if (error) throw error;
+        if (!mounted) return;
+
+        if (!data) {
+          console.error('La función no devolvió un resumen.');
+          setSummary(null);
+          return;
+        }
+
+        const votingSummary = data as AccountSummary;
+
+        const { data: clipUrl, error: clipError } = await supabase
+          .schema('sarrozos')
+          .rpc('obtener_mi_clip', {
+            p_edicion_id: votingSummary.edicion_id,
+          });
+
+        if (clipError) {
+          console.error('Error consultando clip:', clipError);
+        }
+
+        if (!mounted) return;
+
+        setSummary({
+          ...votingSummary,
+          clip_url: clipError ? null : clipUrl,
         });
 
-      if (clipError) {
-        console.error('Error consultando clip:', clipError);
+      } catch (error) {
+        console.error('Error cargando estado de votación:', error);
+
+        if (mounted) {
+          setSummary(null);
+        }
+      } finally {
+        if (mounted) {
+          setCheckingVotingStatus(false);
+        }
       }
+    };
 
-      if (!mounted) return;
+    loadVotingStatus();
 
-      setSummary({
-        ...votingSummary,
-        clip_url: clipError ? null : clipUrl,
-      });
+    return () => {
+      mounted = false;
+    };
 
-    } catch (error) {
-      console.error('Error cargando estado de votación:', error);
-
-      if (mounted) {
-        setSummary(null);
-      }
-    } finally {
-      if (mounted) {
-        setCheckingVotingStatus(false);
-      }
-    }
-  };
-
-  // IMPORTANTE: ejecutar la consulta.
-  loadVotingStatus();
-
-  // Limpiar al cambiar de sesión o desmontar.
-  return () => {
-    mounted = false;
-  };
-
-}, [session?.user.id]);
+  }, [session?.user.id]);
 
   if (checkingSession || (session && checkingVotingStatus)) {
     return <div className="account-loading">Cargando...</div>;
   }
 
   const readOnly = summary?.completada === true;
+
   console.log('ESTADO DE VOTACIÓN:', {
-  usuario: session?.user.id,
-  summary,
-  completada: summary?.completada,
-  readOnly
-});
+    usuario: session?.user.id,
+    summary,
+    completada: summary?.completada,
+    readOnly
+  });
+
   return (
     <SiteProvider>
       {showAccountSelection ? (
