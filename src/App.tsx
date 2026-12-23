@@ -20,20 +20,20 @@ import './App.css';
 const categories = [
   { id: 1, name: 'FICHAJE DEL AÑO', maxSelections: 3, allowedParticipants: null },
   { id: 2, name: 'GAGA DEL AÑO', maxSelections: 3, allowedParticipants: null },
-  { id: 3, name: 'GOONER DEL AÑO', maxSelections: 2, allowedParticipants: null },
-  { id: 4, name: 'CARRITO DEL AÑO', maxSelections: 2, allowedParticipants: null },
-  { id: 5, name: 'PAYASO DEL AÑO', maxSelections: 2, allowedParticipants: null },
-  { id: 6, name: 'WHOLESOME DEL AÑO', maxSelections: 2, allowedParticipants: null },
-  { id: 7, name: 'ARDIDO DEL AÑO', maxSelections: 2, allowedParticipants: null },
-  { id: 8, name: 'MOCHILA DEL AÑO', maxSelections: 2, allowedParticipants: null },
-  { id: 9, name: 'INCEL DEL AÑO', maxSelections: 2, allowedParticipants: null },
-  { id: 10, name: 'LARPER DEL AÑO', maxSelections: 2, allowedParticipants: null },
-  { id: 12, name: 'DESEMPLEADO DEL AÑO', maxSelections: 2, allowedParticipants: null },
-  { id: 13, name: 'DESCONECTADO DEL AÑO', maxSelections: 2, allowedParticipants: null },
-  { id: 14, name: 'ASNO DEL AÑO', maxSelections: 2, allowedParticipants: null },
-  { id: 15, name: 'EINSTEIN DEL AÑO', maxSelections: 2, allowedParticipants: null },
-  { id: 16, name: 'SARROZO DEL AÑO', maxSelections: 2, allowedParticipants: null },
-  { id: 17, name: 'CLIP DEL AÑO', maxSelections: 1, allowedParticipants: null },
+  { id: 3, name: 'GOONER DEL AÑO', maxSelections: 3, allowedParticipants: null },
+  { id: 4, name: 'CARRITO DEL AÑO', maxSelections: 3, allowedParticipants: null },
+  { id: 5, name: 'PAYASO DEL AÑO', maxSelections: 3, allowedParticipants: null },
+  { id: 6, name: 'WHOLESOME DEL AÑO', maxSelections: 3, allowedParticipants: null },
+  { id: 7, name: 'ARDIDO DEL AÑO', maxSelections: 3, allowedParticipants: null },
+  { id: 8, name: 'MOCHILA DEL AÑO', maxSelections: 3, allowedParticipants: null },
+  { id: 9, name: 'INCEL DEL AÑO', maxSelections: 3, allowedParticipants: null },
+  { id: 10, name: 'LARPER DEL AÑO', maxSelections: 3, allowedParticipants: null },
+  { id: 12, name: 'DESEMPLEADO DEL AÑO', maxSelections: 3, allowedParticipants: null },
+  { id: 13, name: 'DESCONECTADO DEL AÑO', maxSelections: 3, allowedParticipants: null },
+  { id: 14, name: 'ASNO DEL AÑO', maxSelections: 3, allowedParticipants: null },
+  { id: 15, name: 'EINSTEIN DEL AÑO', maxSelections: 3, allowedParticipants: null },
+  { id: 16, name: 'SARROZO DEL AÑO', maxSelections: 3, allowedParticipants: null },
+  { id: 17, name: 'CLIP DEL AÑO', maxSelections: 3, allowedParticipants: null },
 ];
 
 interface SummaryParticipant {
@@ -71,7 +71,6 @@ const PreparationCountdown = ({
   endsAt,
 }: PreparationCountdownProps) => {
   const [remaining, setRemaining] = useState(0);
-
   useEffect(() => {
     if (!endsAt) {
       setRemaining(0);
@@ -136,7 +135,9 @@ interface MainContentProps {
   summary: AccountSummary | null;
   onLogout: () => void;
   editionStage: EditionStage;
+  currentUserName: string;
   firstVotingStartsAt: string | null;
+  preparationEndsAt: string | null;
 }
 
 const MainContent = ({
@@ -148,6 +149,8 @@ const MainContent = ({
   onLogout,
   editionStage,
   firstVotingStartsAt,
+  preparationEndsAt,
+  currentUserName,
   }: MainContentProps) => {
 
   const [activeTab, setActiveTab] = useState(
@@ -227,21 +230,19 @@ const MainContent = ({
   return (
     <div className="app">
       <Navbar
-        activeTab={activeTab}
-        setActiveTab={handleTabChange}
-        readOnly={readOnly}
-        isAuthenticated={isAuthenticated}
-        onLogout={onLogout}
-      />
-
-      
+  activeTab={activeTab}
+  setActiveTab={handleTabChange}
+  readOnly={readOnly}
+  isAuthenticated={isAuthenticated}
+  onLogout={onLogout}
+  currentUserName={currentUserName}
+/>
       <main>
         {activeTab === 'inicio' && (
           <HeroSection
             onStart={() => handleTabChange('primera-votacion')}
             editionStage={editionStage}
-            preparationEndsAt={firstVotingStartsAt}
-          />
+            preparationEndsAt={preparationEndsAt}          />
         )}
 
         {activeTab === 'resumen' && (readOnly || votingCompleted) && (
@@ -417,7 +418,7 @@ const MainContent = ({
             {editionStage === 'preparacion' ? (
               <section className="voting-page preparation-waiting">
                 <h1>CLIP SUBIDO CORRECTAMENTE</h1>
-                  <PreparationCountdown endsAt={firstVotingStartsAt} />                
+                  <PreparationCountdown endsAt={preparationEndsAt} />                
                 <h1>LA VOTACIÓN AÚN NO HA COMENZADO</h1>
 
                 <p>
@@ -506,11 +507,13 @@ function App() {
   const [checkingVotingStatus, setCheckingVotingStatus] = useState(false);
   const [showAccountSelection, setShowAccountSelection] = useState(false);
   const [summary, setSummary] = useState<AccountSummary | null>(null);
-
+  const [currentUserName, setCurrentUserName] = useState('');
   const [editionStage, setEditionStage] =
     useState<EditionStage>('pendiente');
 
 const [firstVotingStartsAt, setFirstVotingStartsAt] =
+  useState<string | null>(null);
+const [preparationEndsAt, setPreparationEndsAt] =
   useState<string | null>(null);
 
   useEffect(() => {
@@ -520,7 +523,11 @@ const [firstVotingStartsAt, setFirstVotingStartsAt] =
       const { data, error } = await supabase
         .schema('sarrozos')
         .from('ediciones')
-        .select('estado_edicion, fecha_inicio_primera_votacion')        
+        .select(`
+          estado_edicion,
+          fecha_inicio_primera_votacion,
+          fecha_fin_preparacion
+        `)
         .eq('estado', 'activa')
         .maybeSingle();
 
@@ -531,8 +538,9 @@ const [firstVotingStartsAt, setFirstVotingStartsAt] =
 
       if (!mounted || !data) return;
 
-      setEditionStage(data.estado_edicion as EditionStage);
-      setFirstVotingStartsAt(data.fecha_inicio_primera_votacion);    };
+     setEditionStage(data.estado_edicion as EditionStage);
+    setFirstVotingStartsAt(data.fecha_inicio_primera_votacion);
+    setPreparationEndsAt(data.fecha_fin_preparacion);    };
 
     loadEditionStage();
 
@@ -543,6 +551,53 @@ const [firstVotingStartsAt, setFirstVotingStartsAt] =
       window.clearInterval(interval);
     };
   }, []);
+
+  useEffect(() => {
+  let mounted = true;
+
+  const loadCurrentUserName = async () => {
+    if (!session?.user?.id) {
+      setCurrentUserName('');
+      return;
+    }
+
+    const { data: account, error: accountError } = await supabase
+      .schema('sarrozos')
+      .from('cuentas_participantes')
+      .select('participante_id')
+      .eq('usuario_id', session.user.id)
+      .maybeSingle();
+
+    if (accountError || !account) {
+      console.error('Error obteniendo participante:', accountError);
+      if (mounted) setCurrentUserName('');
+      return;
+    }
+
+    const { data: participant, error: participantError } = await supabase
+      .schema('sarrozos')
+      .from('participantes')
+      .select('nombre')
+      .eq('id', account.participante_id)
+      .single();
+
+    if (participantError) {
+      console.error('Error obteniendo nombre:', participantError);
+      if (mounted) setCurrentUserName('');
+      return;
+    }
+
+    if (mounted) {
+      setCurrentUserName(participant.nombre);
+    }
+  };
+
+  loadCurrentUserName();
+
+  return () => {
+    mounted = false;
+  };
+}, [session?.user?.id]);
 
   useEffect(() => {
     preloadParticipantPhotos();
@@ -558,6 +613,7 @@ const [firstVotingStartsAt, setFirstVotingStartsAt] =
 
     setSession(null);
     setSummary(null);
+    setCurrentUserName('');
     setStartAfterLogin(false);
     setShowAccountSelection(false);
   };
@@ -687,7 +743,10 @@ const [firstVotingStartsAt, setFirstVotingStartsAt] =
           summary={summary}
           onLogout={handleLogout}
           editionStage={editionStage}
-          firstVotingStartsAt={firstVotingStartsAt}        />
+          firstVotingStartsAt={firstVotingStartsAt}    
+          currentUserName={currentUserName}
+          preparationEndsAt={preparationEndsAt}
+    />
       )}
     </SiteProvider>
   );

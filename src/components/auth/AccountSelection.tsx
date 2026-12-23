@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import './AccountSelection.css';
@@ -12,13 +11,14 @@ interface ParticipantAccount {
 }
 
 const DEFAULT_AVATAR = '/default-avatar.png';
+
 interface AccountSelectionProps {
   onLoginSuccess: () => void;
 }
 
 export default function AccountSelection({
   onLoginSuccess
-  }: AccountSelectionProps) {
+}: AccountSelectionProps) {
   const [participants, setParticipants] = useState<ParticipantAccount[]>([]);
   const [selected, setSelected] = useState<ParticipantAccount | null>(null);
   const [password, setPassword] = useState('');
@@ -27,47 +27,47 @@ export default function AccountSelection({
   const [error, setError] = useState('');
 
   useEffect(() => {
-  const loadParticipants = async () => {
-    try {
-      const { data, error } = await supabase
-        .schema('sarrozos')
-        .from('participantes')
-        .select('id, nombre, foto')
-        .eq('activo', true)
-        .order('id', { ascending: true });
+    const loadParticipants = async () => {
+      try {
+        const { data, error } = await supabase
+          .schema('sarrozos')
+          .from('participantes')
+          .select('id, nombre, foto')
+          .eq('activo', true)
+          .order('id', { ascending: true });
 
-      if (error) throw error;
+        if (error) throw error;
 
-      const { data: statusData, error: statusError } = await supabase
-        .schema('sarrozos')
-        .rpc('obtener_estado_votacion_cuentas');
+        const { data: statusData, error: statusError } = await supabase
+          .schema('sarrozos')
+          .rpc('obtener_estado_votacion_cuentas');
 
-      if (statusError) throw statusError;
+        if (statusError) throw statusError;
 
-      const statusMap = new Map<number, boolean>(
-        (statusData ?? []).map((item: {
-          participante_id: number;
-          completada: boolean;
-        }) => [item.participante_id, item.completada])
-      );
+        const statusMap = new Map<number, boolean>(
+          (statusData ?? []).map((item: {
+            participante_id: number;
+            completada: boolean;
+          }) => [item.participante_id, item.completada])
+        );
 
-      setParticipants(
-        (data ?? []).map((participant) => ({
-          ...participant,
-          completada: statusMap.get(participant.id) ?? false
-        }))
-      );
+        setParticipants(
+          (data ?? []).map((participant) => ({
+            ...participant,
+            completada: statusMap.get(participant.id) ?? false
+          }))
+        );
 
-    } catch (err) {
-      console.error('Error cargando participantes:', err);
-      setError('No se pudieron cargar los participantes.');
-    } finally {
-      setLoadingParticipants(false);
-    }
-  };
+      } catch (err) {
+        console.error('Error cargando participantes:', err);
+        setError('No se pudieron cargar los participantes.');
+      } finally {
+        setLoadingParticipants(false);
+      }
+    };
 
-  loadParticipants();
-}, []);
+    loadParticipants();
+  }, []);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -109,7 +109,9 @@ export default function AccountSelection({
       });
 
       if (sessionError) throw sessionError;
+
       onLoginSuccess();
+
     } catch (err) {
       console.error(err);
 
@@ -141,35 +143,47 @@ export default function AccountSelection({
 
         {!selected ? (
           <div className="account-grid">
-            {participants.map((participant) => (
-              <button
-               className={`account-card ${
-                  participant.completada ? 'account-completed' : ''
-                }`}
-                key={participant.id}
-                onClick={() => {
-                  setSelected(participant);
-                  setError('');
-                }}
-              >
-                <img
-                  src={getParticipantPhoto(participant.foto)}
-                  alt={participant.nombre}
-                  
-                  onError={(e) => {
-                    e.currentTarget.onerror = null;
-                    e.currentTarget.src = DEFAULT_AVATAR;
-                  }}
-                />
+            {participants.map((participant) => {
+              const isPreviousWinner =
+                participant.nombre.toLowerCase().trim() === 'jeremias' ||
+                participant.nombre.toLowerCase().trim() === 'jeremías';
 
-                <span>{participant.nombre}</span>
-                {participant.completada && (
-                  <small className="account-completed-label">
-                    VOTACIÓN COMPLETADA
-                  </small>
-                )}
-              </button>
-            ))}
+              return (
+                <button
+                  className={`account-card ${
+                    participant.completada ? 'account-completed' : ''
+                  } ${isPreviousWinner ? 'previous-winner' : ''}`}
+                  key={participant.id}
+                  onClick={() => {
+                    setSelected(participant);
+                    setError('');
+                  }}
+                >
+                  <img
+                    src={getParticipantPhoto(participant.foto)}
+                    alt={participant.nombre}
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = DEFAULT_AVATAR;
+                    }}
+                  />
+
+                  <span>{participant.nombre}</span>
+
+                  {isPreviousWinner && (
+                    <small className="previous-winner-label">
+                      ♛ CAMPEÓN 2025
+                    </small>
+                  )}
+
+                  {participant.completada && (
+                    <small className="account-completed-label">
+                      VOTACIÓN COMPLETADA
+                    </small>
+                  )}
+                </button>
+              );
+            })}
           </div>
         ) : (
           <form className="account-login" onSubmit={handleLogin}>

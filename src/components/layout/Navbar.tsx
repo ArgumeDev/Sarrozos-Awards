@@ -1,4 +1,3 @@
-
 import React from 'react';
 import './Navbar.css';
 
@@ -8,6 +7,7 @@ interface NavbarProps {
   readOnly?: boolean;
   isAuthenticated?: boolean;
   onLogout: () => void;
+  currentUserName: string;
 }
 
 const Navbar: React.FC<NavbarProps> = ({
@@ -16,6 +16,7 @@ const Navbar: React.FC<NavbarProps> = ({
   readOnly = false,
   isAuthenticated = false,
   onLogout,
+  currentUserName,
 }) => {
   return (
     <header className="navbar dark-mode">
@@ -68,12 +69,17 @@ const Navbar: React.FC<NavbarProps> = ({
         </button>
 
         {isAuthenticated && (
-          <button
-            className="nav-btn logout-btn"
-            onClick={onLogout}
-          >
-            Cerrar sesión
-          </button>
+          <>
+            <span className="navbar-user-name">
+              {currentUserName || 'Usuario'}
+            </span>
+            <button
+              className="nav-btn logout-btn"
+              onClick={onLogout}
+            >
+              Cerrar sesión
+            </button>
+          </>
         )}
       </nav>
     </header>

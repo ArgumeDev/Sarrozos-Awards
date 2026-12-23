@@ -55,7 +55,7 @@
 
 .navbar.light-mode .nav-btn.active {
   color: #ffffff;
-  background: linear-gradient(135deg, #e11d48 0%, #be123c 100%);
+  background: linear-gradient(135deg, #f5e50bdc 0%, #f8f401 100%);
   box-shadow: 0 4px 15px rgba(225, 29, 72, 0.2);
 }
 
@@ -145,8 +145,8 @@
 .navbar.dark-mode .nav-btn.active,
 .navbar.light-mode .nav-btn.active {
   color: #ffffff;
-  background: linear-gradient(135deg, #e11d48 0%, #be123c 100%);
-  box-shadow: 0 4px 15px rgba(225, 29, 72, 0.25);
+  background: linear-gradient(135deg, #b68e21 0%, #9b790b 100%);
+  box-shadow: 0 4px 15px rgb(151, 112, 28);
 }
 
 /* Botones de acciones en modo oscuro */
@@ -204,4 +204,58 @@
   height: 42px;
   object-fit: cover;
   border-radius: 7px;
+}
+
+.navbar-user-name {
+  color: #d4af37;
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  padding: 0 12px;
+}
+
+/* ===== NOMBRE DEL USUARIO ===== */
+
+.navbar-links {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.navbar-user-name {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 38px;
+  padding: 0 18px;
+
+  color: #ffd75e;
+  background: rgba(212, 175, 55, 0.15);
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  border-radius: 8px;
+
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+
+  white-space: nowrap;
+  box-shadow: 0 0 12px rgba(212, 175, 55, 0.12);
+}
+
+/* Separación del botón de cerrar sesión */
+
+.logout-btn {
+  margin-left: 5px;
+  padding-left: 18px;
+  padding-right: 18px;
+}
+
+/* Barra de navegación */
+
+.navbar {
+  min-height: 72px;
 }
