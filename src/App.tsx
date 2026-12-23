@@ -417,7 +417,7 @@ const MainContent = ({
           <>
             {editionStage === 'preparacion' ? (
               <section className="voting-page preparation-waiting">
-                <h1>CLIP SUBIDO CORRECTAMENTE</h1>
+                <h1>FASE TERMINADA</h1>
                   <PreparationCountdown endsAt={preparationEndsAt} />                
                 <h1>LA VOTACIÓN AÚN NO HA COMENZADO</h1>
 
