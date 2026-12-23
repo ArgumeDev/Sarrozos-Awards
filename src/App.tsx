@@ -490,7 +490,7 @@ const MainContent = ({
               )}
               editionStage={editionStage}
               firstVotingStartsAt={firstVotingStartsAt}
-            />
+              preparationEndsAt={preparationEndsAt}            />
           </section>
         )}
 

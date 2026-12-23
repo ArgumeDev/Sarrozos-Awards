@@ -13,6 +13,7 @@ interface Props {
   onClose: () => void;
   editionStage: EditionStage;
   firstVotingStartsAt: string | null;
+  preparationEndsAt: string | null;
 }
 
 const FOUR_DAYS = 4 * 24 * 60 * 60 * 1000;
@@ -21,6 +22,8 @@ export default function CronometroOverlay({
   onClose,
   editionStage,
   firstVotingStartsAt,
+    preparationEndsAt,
+
 }: Props) {
   const [now, setNow] = useState(Date.now());
 
@@ -40,12 +43,16 @@ export default function CronometroOverlay({
     ? firstStart + FOUR_DAYS
     : null;
 
-  const target =
-    editionStage === 'preparacion'
-      ? firstStart
-      : editionStage === 'primera_votacion'
-        ? finalStart
-        : null;
+  const preparationEnd = preparationEndsAt
+  ? new Date(preparationEndsAt).getTime()
+  : null;
+
+const target =
+  editionStage === 'preparacion'
+    ? preparationEnd
+    : editionStage === 'primera_votacion'
+      ? finalStart
+      : null;
 
   const remaining = target !== null
     ? Math.max(0, target - now)
