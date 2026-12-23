@@ -99,7 +99,7 @@ const PreparationCountdown = ({
   return (
     <div className="preparation-countdown">
       <span className="preparation-countdown-label">
-        TIEMPO PARA SUBIR TU CLIP
+        TIEMPO FALTANTE PARA LA PRIMERA VOTACION
       </span>
 
       {endsAt && remaining > 0 ? (
@@ -136,7 +136,7 @@ interface MainContentProps {
   summary: AccountSummary | null;
   onLogout: () => void;
   editionStage: EditionStage;
-  preparationEndsAt: string | null;
+  firstVotingStartsAt: string | null;
 }
 
 const MainContent = ({
@@ -147,8 +147,8 @@ const MainContent = ({
   summary,
   onLogout,
   editionStage,
-  preparationEndsAt,
-}: MainContentProps) => {
+  firstVotingStartsAt,
+  }: MainContentProps) => {
 
   const [activeTab, setActiveTab] = useState(
     readOnly
@@ -234,12 +234,13 @@ const MainContent = ({
         onLogout={onLogout}
       />
 
+      
       <main>
         {activeTab === 'inicio' && (
           <HeroSection
             onStart={() => handleTabChange('primera-votacion')}
             editionStage={editionStage}
-            preparationEndsAt={preparationEndsAt}
+            preparationEndsAt={firstVotingStartsAt}
           />
         )}
 
@@ -415,8 +416,8 @@ const MainContent = ({
           <>
             {editionStage === 'preparacion' ? (
               <section className="voting-page preparation-waiting">
-                <PreparationCountdown endsAt={preparationEndsAt} />
-
+                <h1>CLIP SUBIDO CORRECTAMENTE</h1>
+                  <PreparationCountdown endsAt={firstVotingStartsAt} />                
                 <h1>LA VOTACIÓN AÚN NO HA COMENZADO</h1>
 
                 <p>
@@ -486,6 +487,8 @@ const MainContent = ({
               onClose={() => handleTabChange(
                 readOnly ? 'resumen' : 'inicio'
               )}
+              editionStage={editionStage}
+              firstVotingStartsAt={firstVotingStartsAt}
             />
           </section>
         )}
@@ -507,8 +510,8 @@ function App() {
   const [editionStage, setEditionStage] =
     useState<EditionStage>('pendiente');
 
-  const [preparationEndsAt, setPreparationEndsAt] =
-    useState<string | null>(null);
+const [firstVotingStartsAt, setFirstVotingStartsAt] =
+  useState<string | null>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -517,7 +520,7 @@ function App() {
       const { data, error } = await supabase
         .schema('sarrozos')
         .from('ediciones')
-        .select('estado_edicion, fecha_fin_preparacion')
+        .select('estado_edicion, fecha_inicio_primera_votacion')        
         .eq('estado', 'activa')
         .maybeSingle();
 
@@ -529,8 +532,7 @@ function App() {
       if (!mounted || !data) return;
 
       setEditionStage(data.estado_edicion as EditionStage);
-      setPreparationEndsAt(data.fecha_fin_preparacion);
-    };
+      setFirstVotingStartsAt(data.fecha_inicio_primera_votacion);    };
 
     loadEditionStage();
 
@@ -685,8 +687,7 @@ function App() {
           summary={summary}
           onLogout={handleLogout}
           editionStage={editionStage}
-          preparationEndsAt={preparationEndsAt}
-        />
+          firstVotingStartsAt={firstVotingStartsAt}        />
       )}
     </SiteProvider>
   );

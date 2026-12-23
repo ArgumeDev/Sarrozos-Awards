@@ -1,40 +1,77 @@
 
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import './CronometroOverlay.css';
+
+type EditionStage =
+  | 'pendiente'
+  | 'preparacion'
+  | 'primera_votacion'
+  | 'votacion_final'
+  | 'finalizada';
 
 interface Props {
   onClose: () => void;
+  editionStage: EditionStage;
+  firstVotingStartsAt: string | null;
 }
 
-export default function CronometroOverlay({ onClose }: Props) {
-  const [seconds, setSeconds] = useState(129600);
-  const [running, setRunning] = useState(true);
+const FOUR_DAYS = 4 * 24 * 60 * 60 * 1000;
+
+export default function CronometroOverlay({
+  onClose,
+  editionStage,
+  firstVotingStartsAt,
+}: Props) {
+  const [now, setNow] = useState(Date.now());
 
   useEffect(() => {
-    if (!running || seconds <= 0) return;
-
-    const interval = setInterval(() => {
-      setSeconds(prev => Math.max(0, prev - 1));
+    const interval = window.setInterval(() => {
+      setNow(Date.now());
     }, 1000);
 
-    return () => clearInterval(interval);
-  }, [running, seconds]);
+    return () => window.clearInterval(interval);
+  }, []);
 
-  useEffect(() => {
-    if (seconds === 0) {
-      setRunning(false);
-    }
-  }, [seconds]);
+  const firstStart = firstVotingStartsAt
+    ? new Date(firstVotingStartsAt).getTime()
+    : null;
 
-  const formatTime = (time: number) => {
-    const hours = Math.floor(time / 3600);
-    const minutes = Math.floor((time % 3600) / 60);
-    const secs = time % 60;
+  const finalStart = firstStart !== null
+    ? firstStart + FOUR_DAYS
+    : null;
 
-    return [hours, minutes, secs]
-      .map(n => String(n).padStart(2, '0'))
-      .join(':');
-  };
+  const target =
+    editionStage === 'preparacion'
+      ? firstStart
+      : editionStage === 'primera_votacion'
+        ? finalStart
+        : null;
+
+  const remaining = target !== null
+    ? Math.max(0, target - now)
+    : 0;
+
+  const totalSeconds = Math.floor(remaining / 1000);
+
+  const days = Math.floor(totalSeconds / 86400);
+  const hours = Math.floor((totalSeconds % 86400) / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+
+  const format = (value: number) =>
+    String(value).padStart(2, '0');
+
+  let heading = 'ESPERANDO PROGRAMACIÓN';
+
+  if (editionStage === 'preparacion') {
+    heading = 'PRIMERA VOTACIÓN COMIENZA EN';
+  } else if (editionStage === 'primera_votacion') {
+    heading = 'VOTACIÓN DEFINITIVA COMIENZA EN';
+  } else if (editionStage === 'votacion_final') {
+    heading = '¡LA VOTACIÓN DEFINITIVA HA COMENZADO!';
+  } else if (editionStage === 'finalizada') {
+    heading = 'SARROZOS AWARDS FINALIZADOS';
+  }
 
   return (
     <div className="cronometro-overlay">
@@ -43,18 +80,18 @@ export default function CronometroOverlay({ onClose }: Props) {
           SARROZOS AWARDS
         </span>
 
-        <h2>LAS VOTACIONES COMIENZAN EN</h2>
+        <h2>{heading}</h2>
 
-        <h1>{formatTime(seconds)}</h1>
+        {target !== null && remaining > 0 ? (
+          <h1>
+            {format(days)}:{format(hours)}:
+            {format(minutes)}:{format(seconds)}
+          </h1>
+        ) : target !== null ? (
+          <h1>00:00:00:00</h1>
+        ) : null}
 
         <div className="cronometro-buttons">
-          <button
-            onClick={() => setRunning(!running)}
-            disabled={seconds === 0}
-          >
-            {running ? 'PAUSAR' : 'INICIAR'}
-          </button>
-
           <button onClick={onClose}>
             VOLVER
           </button>
