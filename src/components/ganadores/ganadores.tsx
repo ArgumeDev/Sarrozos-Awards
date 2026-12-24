@@ -107,7 +107,7 @@ const Ganadores = () => {
                 <div className="winner-gold-line" />
 
                 <p>
-                  El reconocimiento más importante de los Sarrozos Awards.
+                  El mero mero.
                 </p>
               </div>
             </>
@@ -121,7 +121,7 @@ const Ganadores = () => {
       <div className="other-winners-section">
 
         <div className="other-winners-heading">
-          <span>LOS RECONOCIMIENTOS</span>
+          
           <h2>OTRAS CATEGORÍAS</h2>
         </div>
 
