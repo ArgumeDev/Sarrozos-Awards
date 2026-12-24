@@ -14,7 +14,7 @@
 
 /* MODO OSCURO */
 .navbar.dark-mode {
-  background: #060b16;
+  background: #000000;
   color: #ffffff;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
@@ -243,7 +243,7 @@
   text-transform: uppercase;
 
   white-space: nowrap;
-  box-shadow: 0 0 12px rgba(212, 175, 55, 0.12);
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.12);
 }
 
 /* Separación del botón de cerrar sesión */

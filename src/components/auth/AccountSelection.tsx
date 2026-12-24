@@ -151,11 +151,15 @@ export default function AccountSelection({
                 participant.nombre.toLowerCase().trim() === 'jeremias' ||
                 participant.nombre.toLowerCase().trim() === 'jeremías';
 
+              const MiAmorchitop =
+                participant.nombre.toLowerCase().trim() === 'ilse patabionica' ||
+                participant.nombre.toLowerCase().trim() === 'ilse patabionica';
+
               return (
                 <button
                   className={`account-card ${
                     participant.completada ? 'account-completed' : ''
-                  } ${isPreviousWinner ? 'previous-winner' : ''}`}
+                  } ${isPreviousWinner ? 'previous-winner' : ''} ${MiAmorchitop ? 'MIAMORCHITA-MIAMORCHITA' : ''}`}
                   key={participant.id}
                   onClick={() => {
                     setSelected(participant);
@@ -176,6 +180,13 @@ export default function AccountSelection({
                   {isPreviousWinner && (
                     <small className="previous-winner-label">
                       ♛ CAMPEÓN 2025
+                    </small>
+                  )}
+
+                  {MiAmorchitop && (
+                    <small className="MIAMORCHITA-MIAMORCHITA">
+                       <h1> </h1>
+                      ∞︎︎ ☼ 𖦹 ⋆｡˚⋆ฺ ♡
                     </small>
                   )}
 

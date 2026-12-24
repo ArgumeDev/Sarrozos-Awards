@@ -244,3 +244,48 @@
   color: #111;
 }
 
+
+/* ===== MI AMORCHITA ===== */
+
+.account-card.MIAMORCHITA-MIAMORCHITA {
+  position: relative;
+  border: 3px solid #dd548d !important;
+
+  box-shadow:
+    0 0 10px rgba(241, 119, 201, 0.884),
+    0 0 22px rgba(172, 71, 138, 0.363);
+
+  overflow: visible;
+  transition: all 0.3s ease;
+}
+
+.account-card.MIAMORCHITA-MIAMORCHITA:hover {
+  border-color: #ff54da !important;
+
+  box-shadow:
+    0 0 15px rgba(252, 79, 214, 0.9),
+    0 0 35px rgba(184, 50, 172, 0.671);
+
+  transform: translateY(-5px);
+}
+
+.MIAMORCHITA-MIAMORCHITA-label {
+  display: block;
+  width: fit-content;
+  margin: 8px auto 0;
+  padding: 5px 12px;
+
+  background: linear-gradient(
+    135deg,
+    #ec49df,
+    #ffa2e8,
+    #bb27af
+  );
+
+  color: #17120a;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  border-radius: 20px;
+}
+
