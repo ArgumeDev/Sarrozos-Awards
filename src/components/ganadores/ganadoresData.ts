@@ -32,7 +32,7 @@ export const ganadoresData: Edition[] = [
 
     sarrozoDelAnio: {
       category: 'SARROZO DEL AÑO',
-      name: 'SARROZO DEL AÑO',
+      name: 'JEREMIAS',
       comentarios: [
         'se lo merece mi niño.',
         'soy fan firmame la polla porfa tira paro.',
