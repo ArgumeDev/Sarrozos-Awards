@@ -733,6 +733,9 @@ const [preparationEndsAt, setPreparationEndsAt] =
             setStartAfterLogin(true);
             setShowAccountSelection(false);
           }}
+          onBack={() => {
+            setShowAccountSelection(false);
+          }}
         />
       ) : (
         <MainContent

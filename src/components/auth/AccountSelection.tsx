@@ -14,10 +14,13 @@ const DEFAULT_AVATAR = '/default-avatar.png';
 
 interface AccountSelectionProps {
   onLoginSuccess: () => void;
+    onBack: () => void;
+
 }
 
 export default function AccountSelection({
-  onLoginSuccess
+  onLoginSuccess,
+  onBack
 }: AccountSelectionProps) {
   const [participants, setParticipants] = useState<ParticipantAccount[]>([]);
   const [selected, setSelected] = useState<ParticipantAccount | null>(null);
@@ -232,7 +235,13 @@ export default function AccountSelection({
 
           </form>
         )}
-
+        <button
+          type="button"
+          className="account-back-home"
+          onClick={onBack}
+        >
+          VOLVER AL INICIO
+        </button>
         {!selected && error && (
           <p className="account-error">{error}</p>
         )}

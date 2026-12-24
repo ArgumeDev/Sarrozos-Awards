@@ -225,3 +225,22 @@
   letter-spacing: 1px;
   border-radius: 20px;
 }
+
+.account-back-home {
+  display: block;
+  margin: 30px auto 0;
+  padding: 12px 28px;
+  background: transparent;
+  border: 1px solid #b89548;
+  color: #d8bd78;
+  font-weight: 700;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.account-back-home:hover {
+  background: #b89548;
+  color: #111;
+}
+
