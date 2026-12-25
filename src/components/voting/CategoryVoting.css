@@ -1,3 +1,4 @@
+
 .voting-page {
   min-height: calc(100vh - 80px);
   background:
@@ -34,6 +35,14 @@
   color: #999;
   font-size: 14px;
   letter-spacing: 1px;
+}
+
+.selection-counter {
+  color: #d4af37;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 3px;
+  margin-top: 20px;
 }
 
 /* BUSCADOR */
@@ -82,6 +91,8 @@
   margin: auto;
 }
 
+/* TARJETAS SELECCIONABLES */
+
 .participant-card {
   position: relative;
   padding: 0;
@@ -91,6 +102,7 @@
   overflow: hidden;
   transition: all 0.3s ease;
   text-align: center;
+  user-select: none;
 }
 
 .participant-card:hover {
@@ -98,6 +110,13 @@
   border-color: #a88a39;
   box-shadow: 0 8px 25px rgba(212, 175, 55, 0.15);
 }
+
+.participant-card:focus-visible {
+  outline: 2px solid #d4af37;
+  outline-offset: 4px;
+}
+
+/* IMAGEN */
 
 .participant-image {
   position: relative;
@@ -119,30 +138,6 @@
   transform: scale(1.08);
 }
 
-/* CAPA AL PASAR EL CURSOR */
-
-.participant-overlay {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background: rgba(0, 0, 0, 0.5);
-  opacity: 0;
-  transition: opacity 0.3s;
-}
-
-.participant-overlay span {
-  color: #e8d39b;
-  font-size: 12px;
-  letter-spacing: 3px;
-  font-weight: bold;
-}
-
-.participant-card:hover .participant-overlay {
-  opacity: 1;
-}
-
 /* NOMBRE */
 
 .participant-name {
@@ -152,6 +147,7 @@
   font-weight: 700;
   letter-spacing: 1px;
   text-transform: uppercase;
+  transition: color 0.3s ease;
 }
 
 /* PARTICIPANTE SELECCIONADO */
@@ -167,20 +163,28 @@
   color: #e8d39b;
 }
 
-.selected-indicator {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 30px;
-  height: 30px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
+/* INDICADOR DE SELECCIÓN */
+
+.participant-selected-indicator {
+  padding: 12px 8px;
   background: #d4af37;
-  color: #000;
-  font-weight: bold;
-  z-index: 2;
+  color: #080808;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+/* LÍMITE DE SELECCIONES */
+
+.participant-card.selection-disabled:not(.selected) {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.participant-card.selection-disabled:not(.selected):hover {
+  transform: none;
+  border-color: #292929;
+  box-shadow: none;
 }
 
 /* SIN RESULTADOS */
@@ -215,6 +219,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
 }
 
 .selected-information span {
@@ -229,6 +234,7 @@
 }
 
 .vote-button {
+  flex-shrink: 0;
   padding: 15px 30px;
   background: #c5a34a;
   border: 1px solid #e8d39b;
@@ -254,7 +260,7 @@
 
 @media (max-width: 600px) {
   .voting-page {
-    padding: 35px 5% 120px;
+    padding: 35px 5% 140px;
   }
 
   .participants-grid {
@@ -264,73 +270,31 @@
 
   .participant-name {
     font-size: 11px;
+    padding: 13px 5px;
+  }
+
+  .participant-selected-indicator {
+    font-size: 9px;
+    padding: 10px 5px;
   }
 
   .voting-confirmation {
     padding: 12px 5%;
+    gap: 10px;
+  }
+
+  .selected-information {
+    flex: 1;
+    overflow: hidden;
   }
 
   .selected-information strong {
     font-size: 12px;
+    overflow-wrap: anywhere;
   }
 
   .vote-button {
     padding: 13px 15px;
     font-size: 9px;
   }
-}
-
-.selection-counter {
-  color: #d4af37;
-  font-size: 12px;
-  font-weight: bold;
-  letter-spacing: 3px;
-  margin-top: 20px;
-}
-
-.participant-card.selection-disabled:not(.selected) {
-  opacity: 0.45;
-}
-
-.participant-card.selection-disabled:not(.selected):hover {
-  transform: none;
-  border-color: #292929;
-  box-shadow: none;
-}
-
-
-.clip-voting-player {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: contain;
-  background: #000;
-  border-radius: 8px;
-}
-
-.clip-select-button {
-  width: 100%;
-  padding: 12px;
-  margin-top: 10px;
-  border: 1px solid #b89545;
-  background: transparent;
-  color: #d6b76c;
-  cursor: pointer;
-  font-weight: bold;
-  transition: 0.2s ease;
-}
-
-.clip-select-button:hover:not(:disabled) {
-  background: #b89545;
-  color: #000;
-}
-
-.clip-select-button.selected {
-  background: #b89545;
-  color: #000;
-}
-
-.clip-select-button:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
 }

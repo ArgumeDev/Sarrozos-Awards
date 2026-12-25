@@ -1,0 +1,275 @@
+
+.clip-voting-page {
+  min-height: calc(100vh - 80px);
+  background:
+    radial-gradient(ellipse at top, rgba(120, 91, 25, 0.12), transparent 60%),
+    #080808;
+  color: white;
+  padding: 55px 6% 130px;
+}
+
+/* ENCABEZADO */
+
+.clip-voting-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.clip-voting-overline {
+  color: #c5a34a;
+  font-size: 11px;
+  letter-spacing: 6px;
+  font-weight: bold;
+}
+
+.clip-voting-header h1 {
+  font-family: Georgia, serif;
+  font-size: clamp(35px, 5vw, 65px);
+  color: #e8d39b;
+  margin: 15px 0;
+  letter-spacing: 3px;
+}
+
+.clip-voting-instruction {
+  color: #999;
+  font-size: 14px;
+}
+
+.clip-selection-counter {
+  color: #d4af37;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 3px;
+  margin-top: 20px;
+}
+
+/* BUSCADOR */
+
+.clip-voting-search {
+  display: flex;
+  align-items: center;
+  max-width: 450px;
+  margin: 0 auto 45px;
+  padding: 12px 18px;
+  border: 1px solid #55451f;
+  background: #111;
+}
+
+.clip-voting-search:focus-within {
+  border-color: #d4af37;
+}
+
+.clip-voting-search span {
+  color: #d4af37;
+  font-size: 24px;
+  margin-right: 12px;
+}
+
+.clip-voting-search input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: white;
+  font-size: 14px;
+}
+
+/* GRID */
+
+.clips-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 25px;
+  max-width: 1300px;
+  margin: auto;
+}
+
+/* TARJETAS */
+
+.clip-card {
+  position: relative;
+  overflow: hidden;
+  background: #111;
+  border: 1px solid #292929;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.clip-card:hover {
+  transform: translateY(-5px);
+  border-color: #a88a39;
+  box-shadow: 0 8px 25px rgba(212, 175, 55, 0.15);
+}
+
+.clip-card:focus-visible {
+  outline: 2px solid #d4af37;
+  outline-offset: 4px;
+}
+
+.clip-card.selected {
+  border: 2px solid #d4af37;
+  box-shadow:
+    0 0 20px rgba(212, 175, 55, 0.25),
+    inset 0 0 15px rgba(212, 175, 55, 0.1);
+}
+
+/* REPRODUCTOR */
+
+.clip-player-container {
+  width: 100%;
+  background: #000;
+  aspect-ratio: 16 / 9;
+}
+
+.clip-player {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+/* INFORMACIÓN */
+
+.clip-card-information {
+  padding: 20px;
+  text-align: center;
+}
+
+.clip-card-information h3 {
+  color: #e8d39b;
+  font-size: 17px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin: 0 0 12px;
+}
+
+.clip-card-information span {
+  color: #a88a39;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+.clip-card.selected .clip-card-information span {
+  color: #e8d39b;
+}
+
+/* INDICADOR */
+
+.clip-selected-indicator {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #d4af37;
+  color: #000;
+  font-weight: bold;
+}
+
+/* SIN RESULTADOS */
+
+.clip-no-results {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: #888;
+  padding: 60px 0;
+}
+
+/* CONFIRMACIÓN */
+
+.clip-voting-confirmation {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  min-height: 85px;
+  padding: 15px 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: rgba(10, 10, 10, 0.97);
+  border-top: 1px solid #55451f;
+  backdrop-filter: blur(10px);
+  z-index: 10;
+}
+
+.clip-selected-information {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.clip-selected-information span {
+  color: #a88a39;
+  font-size: 10px;
+  letter-spacing: 3px;
+}
+
+.clip-selected-information strong {
+  color: #e8d39b;
+  font-size: 15px;
+}
+
+.clip-vote-button {
+  padding: 15px 30px;
+  background: #c5a34a;
+  border: 1px solid #e8d39b;
+  color: #000;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  cursor: pointer;
+}
+
+.clip-vote-button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.clip-vote-button:hover:not(:disabled) {
+  background: #e8d39b;
+}
+
+.clip-voting-error {
+  color: #ff7777;
+  font-size: 12px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+  .clip-voting-page {
+    padding: 35px 5% 145px;
+  }
+
+  .clips-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .clip-voting-confirmation {
+    padding: 12px 5%;
+    gap: 10px;
+  }
+
+  .clip-selected-information {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .clip-selected-information strong {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  .clip-vote-button {
+    padding: 13px 15px;
+    font-size: 9px;
+  }
+}

@@ -9,14 +9,6 @@ export interface Participant {
   id: number;
   nombre: string;
   foto: string;
-  clipUrl?: string;
-}
-
-interface ClipRow {
-  participante_id: number;
-  nombre: string;
-  foto: string;
-  clip_url: string;
 }
 
 interface CategoryVotingProps {
@@ -43,7 +35,7 @@ const CategoryVoting: FC<CategoryVotingProps> = ({
   const [selected, setSelected] = useState<Participant[]>([]);
   const [editionId, setEditionId] = useState<number | null>(null);
 
-  // CARGAR EDICIÓN Y PARTICIPANTES O CLIPS
+  // CARGAR EDICIÓN Y PARTICIPANTES
 
   useEffect(() => {
     const loadData = async () => {
@@ -66,40 +58,16 @@ const CategoryVoting: FC<CategoryVotingProps> = ({
 
         setEditionId(edition.id);
 
-        // CATEGORÍA CLIP DEL AÑO
-        if (categoryId === 17) {
-          const { data, error: clipsError } = await supabase
-            .schema('sarrozos')
-            .rpc('obtener_clips_edicion', {
-              p_edicion_id: edition.id
-            });
+        const { data, error: participantsError } = await supabase
+          .schema('sarrozos')
+          .from('participantes')
+          .select('id, nombre, foto')
+          .eq('activo', true)
+          .order('id');
 
-          if (clipsError) throw clipsError;
+        if (participantsError) throw participantsError;
 
-          const clips = (data ?? []) as ClipRow[];
-
-          setParticipants(
-            clips.map((clip) => ({
-              id: clip.participante_id,
-              nombre: clip.nombre,
-              foto: clip.foto,
-              clipUrl: clip.clip_url
-            }))
-          );
-
-        } else {
-          // CATEGORÍAS NORMALES
-          const { data, error: participantsError } = await supabase
-            .schema('sarrozos')
-            .from('participantes')
-            .select('id, nombre, foto')
-            .eq('activo', true)
-            .order('id');
-
-          if (participantsError) throw participantsError;
-
-          setParticipants(data ?? []);
-        }
+        setParticipants(data ?? []);
 
       } catch (err) {
         console.error('Error cargando votación:', err);
@@ -214,9 +182,7 @@ const CategoryVoting: FC<CategoryVotingProps> = ({
         <h1>{categoryName}</h1>
 
         <p className="voting-instruction">
-          {categoryId === 17
-            ? 'Reproduce los clips y selecciona tu favorito.'
-            : 'Selecciona a tus participantes favoritos.'}
+          Selecciona a tus participantes favoritos.
         </p>
 
         <p className="selection-counter">
@@ -251,49 +217,47 @@ const CategoryVoting: FC<CategoryVotingProps> = ({
               className={`participant-card ${
                 isSelected ? 'selected' : ''
               } ${!isSelected && limitReached ? 'selection-disabled' : ''}`}
-            >
+              onClick={() => {
+                if (!saving && (isSelected || !limitReached)) {
+                  toggleParticipant(participant);
+                }
+              }}
+              role="button"
+              tabIndex={saving || (!isSelected && limitReached) ? -1 : 0}
+              aria-pressed={isSelected}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
 
-              {categoryId === 17 && participant.clipUrl ? (
-                <video
-                  className="clip-voting-player"
-                  src={participant.clipUrl}
-                  controls
-                  playsInline
-                  preload="metadata"
+                  if (!saving && (isSelected || !limitReached)) {
+                    toggleParticipant(participant);
+                  }
+                }
+              }}
+            >
+              <div className="participant-image">
+                <img
+                  src={getParticipantPhoto(participant.foto)}
+                  alt={participant.nombre}
                 />
-              ) : (
-                <div className="participant-image">
-                  <img
-                    src={getParticipantPhoto(participant.foto)}
-                    alt={participant.nombre}
-                  />
-                </div>
-              )}
+              </div>
 
               <div className="participant-name">
                 {participant.nombre}
               </div>
 
-              <button
-                type="button"
-                className={`clip-select-button ${
-                  isSelected ? 'selected' : ''
-                }`}
-                disabled={saving || (!isSelected && limitReached)}
-                onClick={() => toggleParticipant(participant)}
-              >
-                {isSelected ? '✓ SELECCIONADO' : 'SELECCIONAR'}
-              </button>
-
+              {isSelected && (
+                <div className="participant-selected-indicator">
+                  ✓ SELECCIONADO
+                </div>
+              )}
             </article>
           );
         })}
 
         {filteredParticipants.length === 0 && (
           <div className="no-participants">
-            {categoryId === 17
-              ? 'Todavía no hay clips registrados para esta edición.'
-              : 'No se encontraron participantes.'}
+            No se encontraron participantes.
           </div>
         )}
 

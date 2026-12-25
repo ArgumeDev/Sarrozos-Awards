@@ -18,7 +18,7 @@ import ClipSubmission from './components/clips/ClipSubmission';
 import './App.css';
 
 const categories = [
-  { id: 1, name: 'FICHAJE DEL AÑO', maxSelections: 3, allowedParticipants: null },
+  { id: 1, name: 'FICHAJE DEL AÑO', maxSelections: 2, allowedParticipants: [17, 18, 23, 9] },
   { id: 2, name: 'GAGA DEL AÑO', maxSelections: 3, allowedParticipants: null },
   { id: 3, name: 'GOONER DEL AÑO', maxSelections: 3, allowedParticipants: null },
   { id: 4, name: 'CARRITO DEL AÑO', maxSelections: 3, allowedParticipants: null },
@@ -33,7 +33,6 @@ const categories = [
   { id: 14, name: 'ASNO DEL AÑO', maxSelections: 3, allowedParticipants: null },
   { id: 15, name: 'EINSTEIN DEL AÑO', maxSelections: 3, allowedParticipants: null },
   { id: 16, name: 'SARROZO DEL AÑO', maxSelections: 3, allowedParticipants: null },
-  { id: 17, name: 'CLIP DEL AÑO', maxSelections: 3, allowedParticipants: null },
 ];
 
 interface SummaryParticipant {
