@@ -13,9 +13,8 @@ interface ParticipantAccount {
 const DEFAULT_AVATAR = '/default-avatar.png';
 
 interface AccountSelectionProps {
-  onLoginSuccess: () => void;
-    onBack: () => void;
-
+  onLoginSuccess: (completada: boolean) => void;
+  onBack: () => void;
 }
 
 export default function AccountSelection({
@@ -46,6 +45,7 @@ export default function AccountSelection({
           .rpc('obtener_estado_votacion_cuentas');
 
         if (statusError) throw statusError;
+        console.log('ESTADO DE CUENTAS:', statusData);
 
         const statusMap = new Map<number, boolean>(
           (statusData ?? []).map((item: {
@@ -113,8 +113,9 @@ export default function AccountSelection({
 
       if (sessionError) throw sessionError;
 
-      onLoginSuccess();
-
+      onLoginSuccess(selected.completada);
+      console.log('CUENTA SELECCIONADA:', selected);
+      console.log('¿YA COMPLETÓ?', selected.completada);
     } catch (err) {
       console.error(err);
 

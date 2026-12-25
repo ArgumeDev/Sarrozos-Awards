@@ -1,3 +1,4 @@
+
 import { motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import type { FC } from 'react';
@@ -7,26 +8,39 @@ interface HeroSectionProps {
   onStart: () => void;
   editionStage: string;
   preparationEndsAt: string | null;
+  firstVotingStartsAt: string | null;
 }
+
+const FOUR_DAYS = 4 * 24 * 60 * 60 * 1000;
 
 const HeroSection: FC<HeroSectionProps> = ({
   onStart,
   editionStage,
   preparationEndsAt,
+  firstVotingStartsAt,
 }) => {
   const [remaining, setRemaining] = useState(0);
 
   useEffect(() => {
-    if (!preparationEndsAt || editionStage !== 'preparacion') {
-      setRemaining(0);
-      return;
-    }
-
     const updateCountdown = () => {
-      const difference =
-        new Date(preparationEndsAt).getTime() - Date.now();
+      let target: number | null = null;
 
-      setRemaining(Math.max(0, difference));
+      if (editionStage === 'preparacion' && preparationEndsAt) {
+        target = new Date(preparationEndsAt).getTime();
+      } else if (
+        editionStage === 'primera_votacion' &&
+        firstVotingStartsAt
+      ) {
+        target =
+          new Date(firstVotingStartsAt).getTime() + FOUR_DAYS;
+      }
+
+      if (target === null || Number.isNaN(target)) {
+        setRemaining(0);
+        return;
+      }
+
+      setRemaining(Math.max(0, target - Date.now()));
     };
 
     updateCountdown();
@@ -34,38 +48,54 @@ const HeroSection: FC<HeroSectionProps> = ({
     const interval = window.setInterval(updateCountdown, 1000);
 
     return () => window.clearInterval(interval);
-  }, [preparationEndsAt, editionStage]);
+  }, [editionStage, preparationEndsAt, firstVotingStartsAt]);
 
   const totalSeconds = Math.floor(remaining / 1000);
+
   const days = Math.floor(totalSeconds / 86400);
   const hours = Math.floor((totalSeconds % 86400) / 3600);
   const minutes = Math.floor((totalSeconds % 3600) / 60);
   const seconds = totalSeconds % 60;
 
-  const stageInfo: Record<string, { title: string; next: string }> = {
+  const format = (value: number) =>
+    String(value).padStart(2, '0');
+
+  const stageInfo: Record<
+    string,
+    { title: string; next: string; countdown: string }
+  > = {
     pendiente: {
       title: 'EDICIÓN PENDIENTE',
       next: 'Próximamente: subida de clips',
+      countdown: '',
     },
     preparacion: {
       title: 'SUBIDA DE CLIPS DEL AÑO',
       next: 'Siguiente etapa: primera votación',
+      countdown: 'TIEMPO FALTANTE PARA LA PRIMERA VOTACIÓN',
     },
     primera_votacion: {
       title: 'PRIMERA VOTACIÓN',
       next: 'Siguiente etapa: votación definitiva',
+      countdown: 'TIEMPO FALTANTE PARA LA VOTACIÓN DEFINITIVA',
     },
     votacion_final: {
       title: 'VOTACIÓN DEFINITIVA',
       next: 'Última etapa de la competencia',
+      countdown: '',
     },
     finalizada: {
       title: 'EDICIÓN FINALIZADA',
       next: 'Consulta los ganadores',
+      countdown: '',
     },
   };
 
   const currentStage = stageInfo[editionStage] || stageInfo.pendiente;
+
+  const hasCountdown =
+    (editionStage === 'preparacion' && !!preparationEndsAt) ||
+    (editionStage === 'primera_votacion' && !!firstVotingStartsAt);
 
   return (
     <main className="awards-home">
@@ -133,46 +163,52 @@ const HeroSection: FC<HeroSectionProps> = ({
             {currentStage.title}
           </span>
 
-          {editionStage === 'preparacion' && remaining > 0 ? (
+          {hasCountdown && remaining > 0 ? (
             <>
               <div className="countdown-numbers">
                 <div>
-                  <strong>{String(days).padStart(2, '0')}</strong>
+                  <strong>{format(days)}</strong>
                   <small>DÍAS</small>
                 </div>
+
                 <span>:</span>
+
                 <div>
-                  <strong>{String(hours).padStart(2, '0')}</strong>
+                  <strong>{format(hours)}</strong>
                   <small>HORAS</small>
                 </div>
+
                 <span>:</span>
+
                 <div>
-                  <strong>{String(minutes).padStart(2, '0')}</strong>
+                  <strong>{format(minutes)}</strong>
                   <small>MIN</small>
                 </div>
+
                 <span>:</span>
+
                 <div>
-                  <strong>{String(seconds).padStart(2, '0')}</strong>
+                  <strong>{format(seconds)}</strong>
                   <small>SEG</small>
                 </div>
               </div>
+
+              <p className="countdown-next">
+                {currentStage.countdown}
+              </p>
             </>
-          ) : editionStage === 'preparacion' ? (
+          ) : hasCountdown ? (
             <p className="countdown-message">
-              PLAZO DE SUBIDA FINALIZADO
+              {editionStage === 'preparacion'
+                ? 'PLAZO DE SUBIDA FINALIZADO'
+                : 'TIEMPO PARA LA VOTACIÓN DEFINITIVA FINALIZADO'}
             </p>
           ) : (
             <p className="countdown-message">
               {currentStage.next}
             </p>
           )}
-
-          {editionStage === 'preparacion' && (
-            <p className="countdown-next">
-              {currentStage.next}
-            </p>
-          )}
-        </motion.div>
+        </motion.div  >
       </motion.div>
 
       <div className="awards-footer">

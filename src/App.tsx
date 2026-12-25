@@ -155,8 +155,8 @@ const MainContent = ({
   const [activeTab, setActiveTab] = useState(
     readOnly
       ? 'resumen'
-      : startAfterLogin
-        ? (summary?.clip_url ? 'primera-votacion' : 'subir-clip')
+      :startAfterLogin
+  ? (editionStage === 'preparacion' ? 'subir-clip' : 'primera-votacion')
         : 'inicio'
   );
 
@@ -238,13 +238,15 @@ const MainContent = ({
 />
       <main>
         {activeTab === 'inicio' && (
-          <HeroSection
-            onStart={() => handleTabChange('primera-votacion')}
-            editionStage={editionStage}
-            preparationEndsAt={preparationEndsAt}          />
+        <HeroSection
+  onStart={() => handleTabChange('primera-votacion')}
+  editionStage={editionStage}
+  preparationEndsAt={preparationEndsAt}
+  firstVotingStartsAt={firstVotingStartsAt}
+/>
         )}
 
-        {activeTab === 'resumen' && (readOnly || votingCompleted) && (
+       {activeTab === 'resumen' && isAuthenticated && (
           <section className="voting-page">
             <div className="voting-header">
               <p className="voting-overline">SARROZOS AWARDS 2026</p>
@@ -413,63 +415,47 @@ const MainContent = ({
         )}
 
         {activeTab === 'primera-votacion' && !readOnly && (
-          <>
-            {editionStage === 'preparacion' ? (
-              <section className="voting-page preparation-waiting">
-                <h1>FASE TERMINADA</h1>
-                  <PreparationCountdown endsAt={preparationEndsAt} />                
-                <h1>LA VOTACIÓN AÚN NO HA COMENZADO</h1>
-
-                <p>
-                  Actualmente estamos en la fase de subir clips.
-                </p>
-
-                <p>
-                  Podrás votar cuando termine el contador.
-                </p>
-              </section>
-            ) : editionStage !== 'primera_votacion' ? (
-              <section className="voting-page preparation-waiting">
-                <h1>VOTACIÓN NO DISPONIBLE</h1>
-
-                <p>
-                  Estamos esperando a que el administrador habilite
-                  la primera votación.
-                </p>
-              </section>
-            ) : !votingCompleted && clipStepCompleted ? (
-              <CategoryVoting
-                key={categories[currentCategory].id}
-                categoryId={categories[currentCategory].id}
-                categoryName={categories[currentCategory].name}
-                maxSelections={categories[currentCategory].maxSelections}
-                allowedParticipants={categories[currentCategory].allowedParticipants}
-                onVote={handleVote}
-              />
-            ) : !votingCompleted ? (
-              <ClipSubmission onSuccess={handleClipSubmitted} />
-            ) : (
-              <section className="voting-page">
-                <div className="voting-header">
-                  <p className="voting-overline">SARROZOS AWARDS</p>
-
-                  <h1>¡VOTACIÓN COMPLETADA!</h1>
-
-                  <p className="voting-instruction">
-                    Has terminado de votar en todas las categorías.
-                  </p>
-
-                  <button
-                    className="view-votes-button"
-                    onClick={() => window.location.reload()}
-                  >
-                    VER MIS VOTOS
-                  </button>
-                </div>
-              </section>
-            )}
-          </>
-        )}
+  <>
+    {editionStage === 'preparacion' ? (
+      <section className="voting-page preparation-waiting">
+        <h1>LA VOTACIÓN AÚN NO HA COMENZADO</h1>
+        <PreparationCountdown endsAt={preparationEndsAt} />
+        <p>Actualmente estamos en la fase de subir clips.</p>
+        <p>Podrás votar cuando termine el contador.</p>
+      </section>
+    ) : editionStage !== 'primera_votacion' ? (
+      <section className="voting-page preparation-waiting">
+        <h1>VOTACIÓN NO DISPONIBLE</h1>
+        <p>Estamos esperando a que se habilite la primera votación.</p>
+      </section>
+    ) : !votingCompleted ? (
+      <CategoryVoting
+        key={categories[currentCategory].id}
+        categoryId={categories[currentCategory].id}
+        categoryName={categories[currentCategory].name}
+        maxSelections={categories[currentCategory].maxSelections}
+        allowedParticipants={categories[currentCategory].allowedParticipants}
+        onVote={handleVote}
+      />
+    ) : (
+      <section className="voting-page">
+        <div className="voting-header">
+          <p className="voting-overline">SARROZOS AWARDS</p>
+          <h1>¡VOTACIÓN COMPLETADA!</h1>
+          <p className="voting-instruction">
+            Has terminado de votar en todas las categorías.
+          </p>
+          <button
+            className="view-votes-button"
+            onClick={() => setActiveTab('resumen')}
+          >
+            VER MIS VOTOS
+          </button>
+        </div>
+      </section>
+    )}
+  </>
+)}
 
         {activeTab === 'votacion-final' && (
           <section className="voting-page">
@@ -501,6 +487,7 @@ const MainContent = ({
 
 function App() {
   const [startAfterLogin, setStartAfterLogin] = useState(false);
+  const [accountAlreadyVoted, setAccountAlreadyVoted] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
   const [checkingSession, setCheckingSession] = useState(true);
   const [checkingVotingStatus, setCheckingVotingStatus] = useState(false);
@@ -611,6 +598,7 @@ const [preparationEndsAt, setPreparationEndsAt] =
     }
 
     setSession(null);
+    setAccountAlreadyVoted(false);
     setSummary(null);
     setCurrentUserName('');
     setStartAfterLogin(false);
@@ -715,8 +703,8 @@ const [preparationEndsAt, setPreparationEndsAt] =
     return <div className="account-loading">Cargando...</div>;
   }
 
-  const readOnly = summary?.completada === true;
-
+  const readOnly =
+    accountAlreadyVoted || summary?.completada === true;
   console.log('ESTADO DE VOTACIÓN:', {
     usuario: session?.user.id,
     summary,
@@ -728,14 +716,15 @@ const [preparationEndsAt, setPreparationEndsAt] =
     <SiteProvider>
       {showAccountSelection ? (
         <AccountSelection
-          onLoginSuccess={() => {
-            setStartAfterLogin(true);
-            setShowAccountSelection(false);
-          }}
-          onBack={() => {
-            setShowAccountSelection(false);
-          }}
-        />
+  onLoginSuccess={(completada) => {
+    setAccountAlreadyVoted(completada);
+    setStartAfterLogin(true);
+    setShowAccountSelection(false);
+  }}
+  onBack={() => {
+    setShowAccountSelection(false);
+  }}
+/>
       ) : (
         <MainContent
           isAuthenticated={!!session}
