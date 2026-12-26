@@ -190,9 +190,10 @@ export default function AccountSelection({
                       ∞︎︎ ☼ 𖦹 ⋆｡˚⋆ฺ ♡
                     </small>
                   )}
-
                   {participant.completada && (
-                    <small className="account-completed-label">
+                    <small
+                      className={`account-completed-label ${MiAmorchitop ? 'MIAMORCHITA-MIAMORCHITA' : ''}`}
+                    >
                       VOTACIÓN COMPLETADA
                     </small>
                   )}

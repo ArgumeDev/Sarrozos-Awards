@@ -45,7 +45,7 @@
   border-radius: 16px;
   padding: 22px 15px;
   min-height: 230px;
-  color: white;
+  color: rgb(255, 255, 255);
   cursor: pointer;
   transition: 0.25s ease;
 }
@@ -125,7 +125,7 @@
 
 .account-login .account-back {
   background: transparent;
-  color: #aaa;
+  color: #6d0101;
   border: 1px solid #333;
 }
 
@@ -187,6 +187,7 @@
 .account-card.previous-winner {
   position: relative;
   border: 3px solid #d4af37 !important;
+  color: rgba(252, 193, 0, 0.966);
 
   box-shadow:
     0 0 10px rgba(212, 175, 55, 0.65),
@@ -247,10 +248,12 @@
 
 /* ===== MI AMORCHITA ===== */
 
+
 .account-card.MIAMORCHITA-MIAMORCHITA {
+  background: #000000;
   position: relative;
   border: 3px solid #dd548d !important;
-
+  color: rgba(182, 0, 127, 0.966);
   box-shadow:
     0 0 10px rgba(241, 119, 201, 0.884),
     0 0 22px rgba(172, 71, 138, 0.363);
@@ -289,3 +292,10 @@
   border-radius: 20px;
 }
 
+.account-completed-label.MIAMORCHITA-MIAMORCHITA {
+  display: block;
+  margin-top: 5px;
+  color: #f100b5;
+  font-size: 0.65rem;
+  letter-spacing: 1px;
+}
