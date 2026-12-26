@@ -53,7 +53,13 @@ const Navbar: React.FC<NavbarProps> = ({
             Mis votos
           </button>
         )}
-
+        <button
+          className={activeTab === 'primera-votacion' ? 'nav-btn active' : 'nav-btn'}
+          onClick={() => setActiveTab('primera-votacion')}
+        >
+          Primera votación
+        </button>
+        
         <button
           className={activeTab === 'votacion-final' ? 'nav-btn active' : 'nav-btn'}
           onClick={() => setActiveTab('votacion-final')}

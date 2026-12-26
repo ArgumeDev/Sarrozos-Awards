@@ -66,10 +66,9 @@ interface PreparationCountdownProps {
   endsAt: string | null;
 }
 
-const PreparationCountdown = ({
-  endsAt,
-}: PreparationCountdownProps) => {
+const PreparationCountdown = ({ endsAt }: PreparationCountdownProps) => {
   const [remaining, setRemaining] = useState(0);
+
   useEffect(() => {
     if (!endsAt) {
       setRemaining(0);
@@ -150,13 +149,12 @@ const MainContent = ({
   firstVotingStartsAt,
   preparationEndsAt,
   currentUserName,
-  }: MainContentProps) => {
-
+}: MainContentProps) => {
   const [activeTab, setActiveTab] = useState(
     readOnly
       ? 'resumen'
-      :startAfterLogin
-  ? (editionStage === 'preparacion' ? 'subir-clip' : 'primera-votacion')
+      : startAfterLogin
+        ? (editionStage === 'preparacion' ? 'subir-clip' : 'primera-votacion')
         : 'inicio'
   );
 
@@ -167,20 +165,37 @@ const MainContent = ({
   const [currentCategory, setCurrentCategory] = useState(0);
   const [votingCompleted, setVotingCompleted] = useState(false);
 
+  // Redirigir según el estado real de la cuenta.
   useEffect(() => {
     if (!isAuthenticated) {
       setActiveTab('inicio');
-    } else if (readOnly) {
+      setCurrentCategory(0);
+      setVotingCompleted(false);
+      return;
+    }
+
+    if (readOnly) {
       setActiveTab('resumen');
-    } else if (startAfterLogin) {
-      setActiveTab(summary?.clip_url ? 'primera-votacion' : 'subir-clip');
+      return;
+    }
+
+    if (startAfterLogin) {
+      if (editionStage === 'preparacion' && !summary?.clip_url) {
+        setActiveTab('subir-clip');
+      } else if (editionStage === 'preparacion') {
+        setActiveTab('primera-votacion');
+      } else {
+        setActiveTab('primera-votacion');
+      }
+
       setClipStepCompleted(!!summary?.clip_url);
     }
   }, [
     isAuthenticated,
     readOnly,
     startAfterLogin,
-    summary?.clip_url
+    summary?.clip_url,
+    editionStage,
   ]);
 
   const handleTabChange = (tab: string) => {
@@ -193,6 +208,12 @@ const MainContent = ({
       return;
     }
 
+    // Una cuenta completada no puede volver a votar.
+    if (tab === 'primera-votacion' && readOnly) {
+      setActiveTab('resumen');
+      return;
+    }
+
     if (
       readOnly &&
       !['inicio', 'resumen', 'votacion-final', 'ganadores'].includes(tab)
@@ -201,10 +222,7 @@ const MainContent = ({
     }
 
     if (tab === 'primera-votacion') {
-      if (
-        editionStage === 'preparacion' &&
-        !clipStepCompleted
-      ) {
+      if (editionStage === 'preparacion' && !clipStepCompleted) {
         setActiveTab('subir-clip');
         return;
       }
@@ -229,24 +247,25 @@ const MainContent = ({
   return (
     <div className="app">
       <Navbar
-  activeTab={activeTab}
-  setActiveTab={handleTabChange}
-  readOnly={readOnly}
-  isAuthenticated={isAuthenticated}
-  onLogout={onLogout}
-  currentUserName={currentUserName}
-/>
+        activeTab={activeTab}
+        setActiveTab={handleTabChange}
+        readOnly={readOnly}
+        isAuthenticated={isAuthenticated}
+        onLogout={onLogout}
+        currentUserName={currentUserName}
+      />
+
       <main>
         {activeTab === 'inicio' && (
-        <HeroSection
-  onStart={() => handleTabChange('primera-votacion')}
-  editionStage={editionStage}
-  preparationEndsAt={preparationEndsAt}
-  firstVotingStartsAt={firstVotingStartsAt}
-/>
+          <HeroSection
+            onStart={() => handleTabChange('primera-votacion')}
+            editionStage={editionStage}
+            preparationEndsAt={preparationEndsAt}
+            firstVotingStartsAt={firstVotingStartsAt}
+          />
         )}
 
-       {activeTab === 'resumen' && isAuthenticated && (
+        {activeTab === 'resumen' && isAuthenticated && (
           <section className="voting-page">
             <div className="voting-header">
               <p className="voting-overline">SARROZOS AWARDS 2026</p>
@@ -415,67 +434,64 @@ const MainContent = ({
         )}
 
         {activeTab === 'primera-votacion' && !readOnly && (
-  <>
-    {editionStage === 'preparacion' ? (
-      <section className="voting-page preparation-waiting">
-        <h1>LA VOTACIÓN AÚN NO HA COMENZADO</h1>
-        <PreparationCountdown endsAt={preparationEndsAt} />
-        <p>Actualmente estamos en la fase de subir clips.</p>
-        <p>Podrás votar cuando termine el contador.</p>
-      </section>
-    ) : editionStage !== 'primera_votacion' ? (
-      <section className="voting-page preparation-waiting">
-        <h1>VOTACIÓN NO DISPONIBLE</h1>
-        <p>Estamos esperando a que se habilite la primera votación.</p>
-      </section>
-    ) : !votingCompleted ? (
-      <CategoryVoting
-        key={categories[currentCategory].id}
-        categoryId={categories[currentCategory].id}
-        categoryName={categories[currentCategory].name}
-        maxSelections={categories[currentCategory].maxSelections}
-        allowedParticipants={categories[currentCategory].allowedParticipants}
-        onVote={handleVote}
-      />
-    ) : (
-      <section className="voting-page">
-        <div className="voting-header">
-          <p className="voting-overline">SARROZOS AWARDS</p>
-          <h1>¡VOTACIÓN COMPLETADA!</h1>
-          <p className="voting-instruction">
-            Has terminado de votar en todas las categorías.
-          </p>
-          <button
-            className="view-votes-button"
-            onClick={() => setActiveTab('resumen')}
-          >
-            VER MIS VOTOS
-          </button>
-        </div>
-      </section>
-    )}
-  </>
-)}
+          <>
+            {editionStage === 'preparacion' ? (
+              <section className="voting-page preparation-waiting">
+                <h1>LA VOTACIÓN AÚN NO HA COMENZADO</h1>
+                <PreparationCountdown endsAt={preparationEndsAt} />
+                <p>Actualmente estamos en la fase de subir clips.</p>
+                <p>Podrás votar cuando termine el contador.</p>
+              </section>
+            ) : editionStage !== 'primera_votacion' ? (
+              <section className="voting-page preparation-waiting">
+                <h1>VOTACIÓN NO DISPONIBLE</h1>
+                <p>Estamos esperando a que se habilite la primera votación.</p>
+              </section>
+            ) : !votingCompleted ? (
+              <CategoryVoting
+                key={categories[currentCategory].id}
+                categoryId={categories[currentCategory].id}
+                categoryName={categories[currentCategory].name}
+                maxSelections={categories[currentCategory].maxSelections}
+                allowedParticipants={categories[currentCategory].allowedParticipants}
+                onVote={handleVote}
+              />
+            ) : (
+              <section className="voting-page">
+                <div className="voting-header">
+                  <p className="voting-overline">SARROZOS AWARDS</p>
+                  <h1>¡VOTACIÓN COMPLETADA!</h1>
+                  <p className="voting-instruction">
+                    Has terminado de votar en todas las categorías.
+                  </p>
+                  <button
+                    className="view-votes-button"
+                    onClick={() => setActiveTab('resumen')}
+                  >
+                    VER MIS VOTOS
+                  </button>
+                </div>
+              </section>
+            )}
+          </>
+        )}
 
         {activeTab === 'votacion-final' && (
           <section className="voting-page">
             <div className="voting-header">
               <p className="voting-overline">SARROZOS AWARDS</p>
-
               <h1>VOTACIÓN DEFINITIVA</h1>
-
               <p className="voting-instruction">
                 El tiempo corre. ¡Que gane el mejor!
               </p>
             </div>
 
             <CronometroOverlay
-              onClose={() => handleTabChange(
-                readOnly ? 'resumen' : 'inicio'
-              )}
+              onClose={() => handleTabChange(readOnly ? 'resumen' : 'inicio')}
               editionStage={editionStage}
               firstVotingStartsAt={firstVotingStartsAt}
-              preparationEndsAt={preparationEndsAt}            />
+              preparationEndsAt={preparationEndsAt}
+            />
           </section>
         )}
 
@@ -487,7 +503,6 @@ const MainContent = ({
 
 function App() {
   const [startAfterLogin, setStartAfterLogin] = useState(false);
-  const [accountAlreadyVoted, setAccountAlreadyVoted] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
   const [checkingSession, setCheckingSession] = useState(true);
   const [checkingVotingStatus, setCheckingVotingStatus] = useState(false);
@@ -497,11 +512,13 @@ function App() {
   const [editionStage, setEditionStage] =
     useState<EditionStage>('pendiente');
 
-const [firstVotingStartsAt, setFirstVotingStartsAt] =
-  useState<string | null>(null);
-const [preparationEndsAt, setPreparationEndsAt] =
-  useState<string | null>(null);
+  const [firstVotingStartsAt, setFirstVotingStartsAt] =
+    useState<string | null>(null);
 
+  const [preparationEndsAt, setPreparationEndsAt] =
+    useState<string | null>(null);
+
+  // Consultar la etapa y las fechas de la edición activa.
   useEffect(() => {
     let mounted = true;
 
@@ -524,9 +541,10 @@ const [preparationEndsAt, setPreparationEndsAt] =
 
       if (!mounted || !data) return;
 
-     setEditionStage(data.estado_edicion as EditionStage);
-    setFirstVotingStartsAt(data.fecha_inicio_primera_votacion);
-    setPreparationEndsAt(data.fecha_fin_preparacion);    };
+      setEditionStage(data.estado_edicion as EditionStage);
+      setFirstVotingStartsAt(data.fecha_inicio_primera_votacion);
+      setPreparationEndsAt(data.fecha_fin_preparacion);
+    };
 
     loadEditionStage();
 
@@ -538,57 +556,59 @@ const [preparationEndsAt, setPreparationEndsAt] =
     };
   }, []);
 
+  // Obtener el nombre del participante autenticado.
   useEffect(() => {
-  let mounted = true;
+    let mounted = true;
 
-  const loadCurrentUserName = async () => {
-    if (!session?.user?.id) {
-      setCurrentUserName('');
-      return;
-    }
+    const loadCurrentUserName = async () => {
+      if (!session?.user?.id) {
+        setCurrentUserName('');
+        return;
+      }
 
-    const { data: account, error: accountError } = await supabase
-      .schema('sarrozos')
-      .from('cuentas_participantes')
-      .select('participante_id')
-      .eq('usuario_id', session.user.id)
-      .maybeSingle();
+      const { data: account, error: accountError } = await supabase
+        .schema('sarrozos')
+        .from('cuentas_participantes')
+        .select('participante_id')
+        .eq('usuario_id', session.user.id)
+        .maybeSingle();
 
-    if (accountError || !account) {
-      console.error('Error obteniendo participante:', accountError);
-      if (mounted) setCurrentUserName('');
-      return;
-    }
+      if (accountError || !account) {
+        console.error('Error obteniendo participante:', accountError);
+        if (mounted) setCurrentUserName('');
+        return;
+      }
 
-    const { data: participant, error: participantError } = await supabase
-      .schema('sarrozos')
-      .from('participantes')
-      .select('nombre')
-      .eq('id', account.participante_id)
-      .single();
+      const { data: participant, error: participantError } = await supabase
+        .schema('sarrozos')
+        .from('participantes')
+        .select('nombre')
+        .eq('id', account.participante_id)
+        .single();
 
-    if (participantError) {
-      console.error('Error obteniendo nombre:', participantError);
-      if (mounted) setCurrentUserName('');
-      return;
-    }
+      if (participantError) {
+        console.error('Error obteniendo nombre:', participantError);
+        if (mounted) setCurrentUserName('');
+        return;
+      }
 
-    if (mounted) {
-      setCurrentUserName(participant.nombre);
-    }
-  };
+      if (mounted) {
+        setCurrentUserName(participant.nombre);
+      }
+    };
 
-  loadCurrentUserName();
+    loadCurrentUserName();
 
-  return () => {
-    mounted = false;
-  };
-}, [session?.user?.id]);
+    return () => {
+      mounted = false;
+    };
+  }, [session?.user?.id]);
 
   useEffect(() => {
     preloadParticipantPhotos();
   }, []);
 
+  // Cerrar sesión y limpiar los datos locales.
   const handleLogout = async () => {
     const { error } = await supabase.auth.signOut();
 
@@ -598,13 +618,13 @@ const [preparationEndsAt, setPreparationEndsAt] =
     }
 
     setSession(null);
-    setAccountAlreadyVoted(false);
     setSummary(null);
     setCurrentUserName('');
     setStartAfterLogin(false);
     setShowAccountSelection(false);
   };
 
+  // Obtener la sesión actual.
   useEffect(() => {
     let mounted = true;
 
@@ -628,6 +648,7 @@ const [preparationEndsAt, setPreparationEndsAt] =
     };
   }, []);
 
+  // Consultar el resumen y el estado real de votación en Supabase.
   useEffect(() => {
     let mounted = true;
 
@@ -673,10 +694,14 @@ const [preparationEndsAt, setPreparationEndsAt] =
 
         if (!mounted) return;
 
-        setSummary({
+        const updatedSummary: AccountSummary = {
           ...votingSummary,
           clip_url: clipError ? null : clipUrl,
-        });
+        };
+
+        setSummary(updatedSummary);
+
+        console.log('ESTADO REAL DE COMPLETADO:', updatedSummary.completada);
 
       } catch (error) {
         console.error('Error cargando estado de votación:', error);
@@ -696,35 +721,34 @@ const [preparationEndsAt, setPreparationEndsAt] =
     return () => {
       mounted = false;
     };
-
   }, [session?.user.id]);
 
   if (checkingSession || (session && checkingVotingStatus)) {
     return <div className="account-loading">Cargando...</div>;
   }
 
-  const readOnly =
-    accountAlreadyVoted || summary?.completada === true;
+  // Supabase es la única fuente de verdad.
+  const readOnly = summary?.completada === true;
+
   console.log('ESTADO DE VOTACIÓN:', {
     usuario: session?.user.id,
     summary,
     completada: summary?.completada,
-    readOnly
+    readOnly,
   });
 
   return (
     <SiteProvider>
       {showAccountSelection ? (
         <AccountSelection
-  onLoginSuccess={(completada) => {
-    setAccountAlreadyVoted(completada);
-    setStartAfterLogin(true);
-    setShowAccountSelection(false);
-  }}
-  onBack={() => {
-    setShowAccountSelection(false);
-  }}
-/>
+          onLoginSuccess={() => {
+            setStartAfterLogin(true);
+            setShowAccountSelection(false);
+          }}
+          onBack={() => {
+            setShowAccountSelection(false);
+          }}
+        />
       ) : (
         <MainContent
           isAuthenticated={!!session}
@@ -734,10 +758,10 @@ const [preparationEndsAt, setPreparationEndsAt] =
           summary={summary}
           onLogout={handleLogout}
           editionStage={editionStage}
-          firstVotingStartsAt={firstVotingStartsAt}    
+          firstVotingStartsAt={firstVotingStartsAt}
           currentUserName={currentUserName}
           preparationEndsAt={preparationEndsAt}
-    />
+        />
       )}
     </SiteProvider>
   );
