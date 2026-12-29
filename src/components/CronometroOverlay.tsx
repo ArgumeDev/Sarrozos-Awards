@@ -16,8 +16,7 @@ interface Props {
   preparationEndsAt: string | null;
 }
 
-const FOUR_DAYS = 4 * 24 * 60 * 60 * 1000;
-
+const SEVEN_DAYS = 7 * 24 * 60 * 60 * 1000;
 export default function CronometroOverlay({
   onClose,
   editionStage,
@@ -40,7 +39,7 @@ export default function CronometroOverlay({
     : null;
 
   const finalStart = firstStart !== null
-    ? firstStart + FOUR_DAYS
+    ? firstStart + SEVEN_DAYS
     : null;
 
   const preparationEnd = preparationEndsAt

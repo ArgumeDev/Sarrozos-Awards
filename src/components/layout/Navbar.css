@@ -259,3 +259,67 @@
 .navbar {
   min-height: 72px;
 }
+
+/* ACCESO AL PERFIL */
+
+.navbar-user-name {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  min-height: 40px;
+  padding: 0 18px;
+
+  color: #ffd75e;
+  background: rgba(212, 175, 55, 0.15);
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  border-radius: 8px;
+
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.navbar-user-name:hover {
+  background: rgba(212, 175, 55, 0.3);
+  border-color: #ffd75e;
+  box-shadow: 0 0 15px rgba(212, 175, 55, 0.2);
+  transform: translateY(-1px);
+}
+
+.navbar-user-name.active {
+  background: linear-gradient(135deg, #b68e21, #9b790b);
+  color: #ffffff;
+}
+
+.profile-user-icon {
+  font-size: 19px;
+}
+
+
+.heart-icon {
+  width: 58px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.heart-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 0;
+  display: block;
+}

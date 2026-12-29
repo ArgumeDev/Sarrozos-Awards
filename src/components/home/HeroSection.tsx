@@ -11,8 +11,7 @@ interface HeroSectionProps {
   firstVotingStartsAt: string | null;
 }
 
-const FOUR_DAYS = 4 * 24 * 60 * 60 * 1000;
-
+const SEVEN_DAYS = 7 * 24 * 60 * 60 * 1000;
 const HeroSection: FC<HeroSectionProps> = ({
   onStart,
   editionStage,
@@ -32,7 +31,7 @@ const HeroSection: FC<HeroSectionProps> = ({
         firstVotingStartsAt
       ) {
         target =
-          new Date(firstVotingStartsAt).getTime() + FOUR_DAYS;
+          new Date(firstVotingStartsAt).getTime() + SEVEN_DAYS
       }
 
       if (target === null || Number.isNaN(target)) {

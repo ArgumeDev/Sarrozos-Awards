@@ -542,3 +542,130 @@
   max-width: 900px;
   margin: 25px auto 15px;
 }
+/* ===== FONDO GENERAL SARROZOS ===== */
+
+.app {
+  position: relative;
+  min-height: 100vh;
+  background-color: #080808;
+}
+
+/* Logo de fondo */
+.app::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+
+  background-image: url('/sarrozoslogo.jpeg');
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: min(75vw, 850px);
+
+  opacity: 0.15;
+  pointer-events: none;
+}
+
+/* Contenido por encima del logo */
+.app > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ===== FONDO SARROZOS AWARDS ===== */
+
+.app {
+  min-height: 100vh;
+  background-color: #080808;
+
+  background-image:
+    linear-gradient(
+      rgba(8, 8, 8, 0.88),
+      rgba(8, 8, 8, 0.88)
+    ),
+    url('/sarrozoslogo.jpeg');
+
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: cover, min(75vw, 850px);
+  background-attachment: fixed;
+}
+
+/* ===== FONDO SARROZOS AWARDS ===== */
+
+.app {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  background: #080808;
+}
+
+.app::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+
+  background-image: url("/sarrozoslogo.jpeg");
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: min(75vw, 850px);
+
+  opacity: 0.05;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Evitar fondos que oculten el logo */
+.app main {
+  background: transparent !important;
+}
+
+
+/* ===== EDICIÓN DE MIS VOTOS ===== */
+
+.summary-edit-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 22px;
+  padding: 11px 22px;
+  background: transparent;
+  border: 1px solid #c9a54d;
+  color: #c9a54d;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.summary-edit-button:hover {
+  background: #c9a54d;
+  color: #080808;
+}
+
+.summary-cancel-edit {
+  display: block;
+  margin: 15px auto 0;
+  padding: 12px 28px;
+  background: transparent;
+  border: 1px solid #777;
+  color: #ccc;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.summary-cancel-edit:hover {
+  border-color: #c9a54d;
+  color: #c9a54d;
+}
+
+.summary-cancel-edit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

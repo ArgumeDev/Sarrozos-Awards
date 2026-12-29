@@ -136,6 +136,7 @@ interface MainContentProps {
   currentUserName: string;
   firstVotingStartsAt: string | null;
   preparationEndsAt: string | null;
+  onRefreshSummary: () => Promise<void>;
 }
 
 const MainContent = ({
@@ -149,6 +150,7 @@ const MainContent = ({
   firstVotingStartsAt,
   preparationEndsAt,
   currentUserName,
+  onRefreshSummary
 }: MainContentProps) => {
   const [activeTab, setActiveTab] = useState(
     readOnly
@@ -157,7 +159,8 @@ const MainContent = ({
         ? (editionStage === 'preparacion' ? 'subir-clip' : 'primera-votacion')
         : 'inicio'
   );
-
+  const [editingCategory, setEditingCategory] =
+    useState<VoteSummary | null>(null);
   const [clipStepCompleted, setClipStepCompleted] = useState(
     !!summary?.clip_url
   );
@@ -216,11 +219,10 @@ const MainContent = ({
 
     if (
       readOnly &&
-      !['inicio', 'resumen', 'votacion-final', 'ganadores'].includes(tab)
+      !['inicio', 'resumen', 'votacion-final', 'ganadores', 'perfil'].includes(tab)
     ) {
       return;
     }
-
     if (tab === 'primera-votacion') {
       if (editionStage === 'preparacion' && !clipStepCompleted) {
         setActiveTab('subir-clip');
@@ -264,8 +266,45 @@ const MainContent = ({
             firstVotingStartsAt={firstVotingStartsAt}
           />
         )}
+        {activeTab === 'resumen' &&
+          isAuthenticated &&
+          editingCategory && (() => {
+            const config = categories.find(
+              (item) => item.id === editingCategory.categoria_id
+            );
 
-        {activeTab === 'resumen' && isAuthenticated && (
+            if (!config) {
+              return (
+                <section className="voting-page">
+                  <h2>No se encontró la configuración de esta categoría.</h2>
+                  <button
+                    className="summary-cancel-edit"
+                    onClick={() => setEditingCategory(null)}
+                  >
+                    VOLVER
+                  </button>
+                </section>
+              );
+            }
+
+            return (
+              <CategoryVoting
+                key={`edit-${editingCategory.categoria_id}`}
+                categoryId={editingCategory.categoria_id}
+                categoryName={editingCategory.categoria}
+                maxSelections={config.maxSelections}
+                allowedParticipants={config.allowedParticipants}
+                editMode={true}
+                initialParticipants={editingCategory.participantes}
+                onCancel={() => setEditingCategory(null)}
+                onSaved={async () => {
+                  await onRefreshSummary();
+                  setEditingCategory(null);
+                }}
+              />
+            );
+          })()} 
+       {activeTab === 'resumen' && isAuthenticated && !editingCategory && (
           <section className="voting-page">
             <div className="voting-header">
               <p className="voting-overline">SARROZOS AWARDS 2026</p>
@@ -326,6 +365,14 @@ const MainContent = ({
                                 </div>
                               ))}
                             </div>
+                            {editionStage === 'primera_votacion' && (
+                        <button
+                          className="summary-edit-button"
+                          onClick={() => setEditingCategory(mainAward)}
+                        >
+                          ✎ EDITAR VOTO
+                        </button>
+                      )}
                           </div>
 
                           <div className="main-award-decoration">★</div>
@@ -365,6 +412,14 @@ const MainContent = ({
                                 </div>
                               ))}
                             </div>
+                            {editionStage === 'primera_votacion' && (
+                            <button
+                              className="summary-edit-button"
+                              onClick={() => setEditingCategory(category)}
+                            >
+                              ✎ EDITAR VOTO
+                            </button>
+                          )}
                           </article>
                         ))}
                       </div>
@@ -496,6 +551,23 @@ const MainContent = ({
         )}
 
         {activeTab === 'ganadores' && <Winners />}
+
+        {activeTab === 'perfil' && isAuthenticated && (
+          <section className="voting-page">
+            <div className="voting-header">
+              <p className="voting-overline">SARROZOS AWARDS 2026</p>
+              <h1>MI PERFIL</h1>
+              <p className="voting-instruction">
+                Tu identidad y tu trayectoria en Sarrozos Awards.
+              </p>
+            </div>
+
+            <div className="profile-placeholder">
+              <h2>{currentUserName || 'PARTICIPANTE'}</h2>
+              <p>Proximamente podros editar este pedo (tal vez)</p>
+            </div>
+          </section>
+        )}
       </main>
     </div>
   );
@@ -518,6 +590,37 @@ function App() {
   const [preparationEndsAt, setPreparationEndsAt] =
     useState<string | null>(null);
 
+  const refreshSummary = async () => {
+    const { data, error } = await supabase
+      .schema('sarrozos')
+      .rpc('obtener_mi_resumen_votacion');
+
+    if (error) {
+      console.error('Error actualizando resumen:', error);
+      throw error;
+    }
+
+    if (!data) {
+      throw new Error('No se pudo recuperar el resumen actualizado.');
+    }
+
+    const votingSummary = data as AccountSummary;
+
+    const { data: clipUrl, error: clipError } = await supabase
+      .schema('sarrozos')
+      .rpc('obtener_mi_clip', {
+        p_edicion_id: votingSummary.edicion_id,
+      });
+
+    if (clipError) {
+      console.error('Error actualizando clip:', clipError);
+    }
+
+    setSummary({
+      ...votingSummary,
+      clip_url: clipError ? null : clipUrl,
+    });
+  };
   // Consultar la etapa y las fechas de la edición activa.
   useEffect(() => {
     let mounted = true;
@@ -761,6 +864,7 @@ function App() {
           firstVotingStartsAt={firstVotingStartsAt}
           currentUserName={currentUserName}
           preparationEndsAt={preparationEndsAt}
+          onRefreshSummary={refreshSummary}
         />
       )}
     </SiteProvider>

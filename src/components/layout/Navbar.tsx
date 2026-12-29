@@ -1,3 +1,4 @@
+
 import React from 'react';
 import './Navbar.css';
 
@@ -20,15 +21,22 @@ const Navbar: React.FC<NavbarProps> = ({
 }) => {
   return (
     <header className="navbar dark-mode">
-      <div
-        className="navbar-brand"
-        onClick={() => setActiveTab('inicio')}
-        style={{ cursor: 'pointer' }}
-      >
-        <h1>SARROZOS AWARDS</h1>
+      <div className="navbar-brand">
+        <div className="heart-icon">
+          <img
+            src="/images/Monograma dorado S y A entrelazadas.png"
+            alt="Sarrozos Awards"
+          />
+        </div>
+
+        <div className="navbar-brand-text">
+          <h1>SARROZOS AWARDS</h1>
+          <span className="brand-sub">EDICIÓN 2026</span>
+        </div>
       </div>
 
       <nav className="navbar-links">
+
         <button
           className={activeTab === 'inicio' ? 'nav-btn active' : 'nav-btn'}
           onClick={() => setActiveTab('inicio')}
@@ -53,18 +61,12 @@ const Navbar: React.FC<NavbarProps> = ({
             Mis votos
           </button>
         )}
-        <button
-          className={activeTab === 'primera-votacion' ? 'nav-btn active' : 'nav-btn'}
-          onClick={() => setActiveTab('primera-votacion')}
-        >
-          Primera votación
-        </button>
-        
+
         <button
           className={activeTab === 'votacion-final' ? 'nav-btn active' : 'nav-btn'}
           onClick={() => setActiveTab('votacion-final')}
         >
-          Votación Definitiva
+          Votación definitiva
         </button>
 
         <button
@@ -76,17 +78,25 @@ const Navbar: React.FC<NavbarProps> = ({
 
         {isAuthenticated && (
           <>
-            <span className="navbar-user-name">
+            <button
+              className={`nav-btn navbar-user-name ${activeTab === 'perfil' ? 'active' : ''}`}
+              type="button"
+              onClick={() => setActiveTab('perfil')}
+            >
+              <span className="profile-user-icon">♙</span>
               {currentUserName || 'Usuario'}
-            </span>
+            </button>
+
             <button
               className="nav-btn logout-btn"
               onClick={onLogout}
+              type="button"
             >
               Cerrar sesión
             </button>
           </>
         )}
+
       </nav>
     </header>
   );

@@ -17,14 +17,27 @@ interface CategoryVotingProps {
   maxSelections?: number;
   allowedParticipants?: number[] | null;
   onVote?: (participants: Participant[]) => void;
+
+  // Opciones para editar votos existentes
+  editMode?: boolean;
+  initialParticipants?: Participant[];
+  onCancel?: () => void;
+  onSaved?: () => void | Promise<void>;
 }
+
+const EMPTY_PARTICIPANTS: Participant[] = [];
+
 
 const CategoryVoting: FC<CategoryVotingProps> = ({
   categoryId,
   categoryName,
   maxSelections = 1,
   allowedParticipants = null,
-  onVote
+  onVote,
+  editMode = false,
+  initialParticipants = EMPTY_PARTICIPANTS,
+  onCancel,
+  onSaved
 }) => {
   const [participants, setParticipants] = useState<Participant[]>([]);
   const [loading, setLoading] = useState(true);
@@ -38,6 +51,8 @@ const CategoryVoting: FC<CategoryVotingProps> = ({
   // CARGAR EDICIÓN Y PARTICIPANTES
 
   useEffect(() => {
+    let mounted = true;
+
     const loadData = async () => {
       try {
         setLoading(true);
@@ -56,8 +71,6 @@ const CategoryVoting: FC<CategoryVotingProps> = ({
           throw new Error('No hay ninguna edición activa.');
         }
 
-        setEditionId(edition.id);
-
         const { data, error: participantsError } = await supabase
           .schema('sarrozos')
           .from('participantes')
@@ -67,23 +80,46 @@ const CategoryVoting: FC<CategoryVotingProps> = ({
 
         if (participantsError) throw participantsError;
 
+        if (!mounted) return;
+
+        setEditionId(edition.id);
         setParticipants(data ?? []);
+
+        // Precargar las selecciones anteriores al editar
+        if (editMode) {
+          const previousSelections = (data ?? []).filter(
+            (participant) =>
+              initialParticipants.some(
+                (previous) => previous.id === participant.id
+              )
+          );
+
+          setSelected(previousSelections);
+        } else {
+          setSelected([]);
+        }
 
       } catch (err) {
         console.error('Error cargando votación:', err);
 
-        setError(
-          err instanceof Error
-            ? err.message
-            : 'No se pudieron cargar los datos.'
-        );
+        if (mounted) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : 'No se pudieron cargar los datos.'
+          );
+        }
       } finally {
-        setLoading(false);
+        if (mounted) setLoading(false);
       }
     };
 
     loadData();
-  }, [categoryId]);
+
+    return () => {
+      mounted = false;
+    };
+  }, [categoryId, editMode, initialParticipants]);
 
   // FILTRAR PARTICIPANTES
 
@@ -115,30 +151,57 @@ const CategoryVoting: FC<CategoryVotingProps> = ({
     }
   };
 
-  // GUARDAR VOTO
+  // GUARDAR O EDITAR VOTO
 
   const handleVote = async () => {
-    if (selected.length === 0 || !editionId || saving) return;
+    if (
+      selected.length === 0 ||
+      !editionId ||
+      saving
+    ) return;
 
     try {
       setSaving(true);
       setError(null);
 
-      const { data, error: voteError } = await supabase
-        .schema('sarrozos')
-        .rpc('registrar_votos_categoria', {
-          p_edicion_id: editionId,
-          p_categoria_id: categoryId,
-          p_participantes: selected.map((participant) => participant.id)
-        });
+      if (editMode) {
+        const { data, error: editError } = await supabase
+          .schema('sarrozos')
+          .rpc('editar_mi_voto_categoria', {
+            p_edicion_id: editionId,
+            p_categoria_id: categoryId,
+            p_participantes: selected.map(
+              (participant) => participant.id
+            )
+          });
 
-      if (voteError) throw voteError;
+        if (editError) throw editError;
 
-      if (!data?.success) {
-        throw new Error('Supabase no confirmó el registro del voto.');
+        if (!data?.success) {
+          throw new Error('Supabase no confirmó la edición.');
+        }
+
+        await onSaved?.();
+
+      } else {
+        const { data, error: voteError } = await supabase
+          .schema('sarrozos')
+          .rpc('registrar_votos_categoria', {
+            p_edicion_id: editionId,
+            p_categoria_id: categoryId,
+            p_participantes: selected.map(
+              (participant) => participant.id
+            )
+          });
+
+        if (voteError) throw voteError;
+
+        if (!data?.success) {
+          throw new Error('Supabase no confirmó el registro del voto.');
+        }
+
+        onVote?.(selected);
       }
-
-      onVote?.(selected);
 
     } catch (err) {
       console.error('Error guardando voto:', err);
@@ -177,12 +240,16 @@ const CategoryVoting: FC<CategoryVotingProps> = ({
     <section className="voting-page">
 
       <div className="voting-header">
-        <p className="voting-overline">SARROZOS AWARDS</p>
+        <p className="voting-overline">
+          SARROZOS AWARDS
+        </p>
 
         <h1>{categoryName}</h1>
 
         <p className="voting-instruction">
-          Selecciona a tus participantes favoritos.
+          {editMode
+            ? 'Modifica los participantes que seleccionaste anteriormente.'
+            : 'Selecciona a tus participantes favoritos.'}
         </p>
 
         <p className="selection-counter">
@@ -286,8 +353,22 @@ const CategoryVoting: FC<CategoryVotingProps> = ({
           disabled={selected.length === 0 || saving}
           onClick={handleVote}
         >
-          {saving ? 'GUARDANDO VOTO...' : 'CONFIRMAR VOTO'}
+          {saving
+            ? 'GUARDANDO...'
+            : editMode
+              ? 'GUARDAR CAMBIOS'
+              : 'CONFIRMAR VOTO'}
         </button>
+
+        {editMode && (
+          <button
+            className="summary-cancel-edit"
+            disabled={saving}
+            onClick={onCancel}
+          >
+            CANCELAR
+          </button>
+        )}
 
       </div>
 
