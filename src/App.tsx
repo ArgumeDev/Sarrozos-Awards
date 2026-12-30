@@ -558,7 +558,7 @@ const MainContent = ({
               <p className="voting-overline">SARROZOS AWARDS 2026</p>
               <h1>MI PERFIL</h1>
               <p className="voting-instruction">
-                Tu identidad y tu trayectoria en Sarrozos Awards.
+                yow
               </p>
             </div>
 
@@ -589,6 +589,13 @@ function App() {
 
   const [preparationEndsAt, setPreparationEndsAt] =
     useState<string | null>(null);
+
+  const firstVotingEndsAt = firstVotingStartsAt
+  ? new Date(
+      new Date(firstVotingStartsAt).getTime() +
+      7 * 24 * 60 * 60 * 1000
+    ).toISOString()
+  : null;
 
   const refreshSummary = async () => {
     const { data, error } = await supabase
