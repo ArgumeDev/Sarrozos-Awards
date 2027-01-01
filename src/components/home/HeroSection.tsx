@@ -76,11 +76,11 @@ const HeroSection: FC<HeroSectionProps> = ({
     primera_votacion: {
       title: 'PRIMERA VOTACIÓN',
       next: 'Siguiente etapa: votación definitiva',
-      countdown: 'TIEMPO FALTANTE PARA LA VOTACIÓN DEFINITIVA',
+      countdown: 'TIEMPO FALTANTE PARA EL FIN DE LA PRIMERA VOTACIÓN',
     },
     votacion_final: {
       title: 'VOTACIÓN DEFINITIVA',
-      next: 'Última etapa de la competencia',
+      next: 'Se esta preparando la votacion definitiva',
       countdown: '',
     },
     finalizada: {
