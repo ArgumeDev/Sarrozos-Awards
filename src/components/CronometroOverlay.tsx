@@ -74,7 +74,7 @@ const target =
   } else if (editionStage === 'primera_votacion') {
     heading = 'VOTACIÓN DEFINITIVA COMIENZA EN';
   } else if (editionStage === 'votacion_final') {
-    heading = '¡LA VOTACIÓN DEFINITIVA HA COMENZADO!';
+    heading = 'Proximamente estara la votacion definitiva';
   } else if (editionStage === 'finalizada') {
     heading = 'SARROZOS AWARDS FINALIZADOS';
   }
